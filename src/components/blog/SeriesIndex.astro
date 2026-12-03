@@ -1,0 +1,50 @@
+---
+/**
+ * The series index: one row per series, newest activity first. Deliberately
+ * compact — with a handful of series a full list of parts would still fit, but
+ * at ten or twenty it turns the blog page into a wall of rows, and the reader
+ * who wants a specific series has to scroll past everything else to find it.
+ *
+ * The parts live on the series page, one click away.
+ */
+import type { SeriesGroup } from "../../utils/blog";
+import { formatShortDate } from "../../utils/dates";
+
+interface Props {
+    groups: SeriesGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<ul
+    class="fade-list divide-y divide-dotted divide-rule border-y border-dotted border-rule"
+>
+    {
+        groups.map((group) => (
+            <li>
+                <a
+                    href={`/blog/series/${group.slug}`}
+                    class="ink-row flex items-baseline gap-3 py-4 font-mono sm:gap-4"
+                >
+                    <span class="shrink-0 text-xs text-ink-muted sm:w-28 sm:text-sm">
+                        {formatShortDate(group.updated.toISOString())}
+                    </span>
+                    <span class="ink-row-title min-w-0 flex-1 text-base leading-snug">
+                        {group.name}
+                    </span>
+                    <span class="shrink-0 text-xs text-ink-muted">
+                        {group.posts.length}
+                        {group.posts.length === 1 ? " part" : " parts"}
+                    </span>
+                    <span
+                        class="ink-row-meta shrink-0 -translate-y-px text-base leading-snug"
+                        aria-hidden="true"
+                    >
+                        →
+                    </span>
+                </a>
+            </li>
+        ))
+    }
+</ul>

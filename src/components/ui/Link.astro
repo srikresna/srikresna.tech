@@ -1,0 +1,26 @@
+---
+/**
+ * The site's one link style: mono, underlined, arrow variants.
+ * - external links open in a new tab and get an ↗
+ * - `arrow` adds a → for call-to-action links
+ * Size via `class` (e.g. text-xs, text-base); defaults to text-xs.
+ * The hover marker is the flow variant: Link often sits inside a sentence and
+ * can wrap, which the felt-tip ::before can't follow.
+ */
+interface Props {
+    href: string;
+    external?: boolean;
+    arrow?: boolean;
+    class?: string;
+}
+
+const { href, external = false, arrow = false, class: className = "text-xs" } = Astro.props;
+---
+
+<a
+    href={href}
+    class={`marker-hover-flow font-mono underline underline-offset-4 hover:no-underline focus-visible:no-underline ${className}`}
+    {...external && { target: "_blank", rel: "noopener noreferrer" }}
+>
+    <slot />{external && " ↗"}{arrow && " →"}
+</a>

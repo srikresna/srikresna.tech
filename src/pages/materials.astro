@@ -1,0 +1,361 @@
+---
+/**
+ * Materials: what this site is made of and why. Sections follow the order a
+ * page is built in — paper, ink, type, marks — then the decisions that hold
+ * them together.
+ */
+import Mark from "../components/Mark.astro";
+import SubpageLayout from "../layouts/SubpageLayout.astro";
+import { changelog } from "../data/changelog";
+import { papers } from "../utils/paper";
+
+const latest = changelog[0];
+
+// The swatches use colour utilities, so they render *this* page's stock.
+const colors = [
+    {
+        name: "--color-ink",
+        value: "#12161b",
+        role: "Text, rules, decided things",
+        swatch: "bg-ink",
+    },
+    {
+        name: "--color-paper",
+        value: papers.meta.hex + " on this page",
+        role: "The sheet — one stock per section",
+        swatch: "bg-paper",
+    },
+    {
+        name: "--color-surface",
+        value: "white 42% over paper",
+        role: "Lifted cards — derived",
+        swatch: "bg-surface",
+    },
+    {
+        name: "--color-inset",
+        value: "ink 10% over paper",
+        role: "Recessed wells — derived",
+        swatch: "bg-inset",
+    },
+    {
+        name: "--color-rule",
+        value: "ink 30%, translucent",
+        role: "Dotted rules — takes the stock's tint",
+        swatch: "bg-rule",
+    },
+];
+
+// Read from the same map the pages use, so this list can't drift.
+const stocks = Object.values(papers);
+
+const typefaces = [
+    {
+        token: "font-sans",
+        name: "Instrument Sans",
+        role: "Headlines, prose, interface",
+        foundry: "Rodrigo Fuenzalida · OFL",
+        cls: "font-sans",
+        sample: "Numbers that watch machines",
+    },
+    {
+        token: "font-mono",
+        name: "Fira Mono",
+        role: "Labels, dates, code, chrome",
+        foundry: "Carrois · Mozilla",
+        cls: "font-mono",
+        sample: "2026-11-18 · 04:12 · rm -rf dist/",
+    },
+    {
+        token: "font-decorative",
+        name: "Caveat",
+        role: "Handwriting: margin notes, one-off asides",
+        foundry: "Impallari Type · OFL",
+        cls: "font-decorative",
+        sample: "have you tried explaining this to a grandpa?",
+    },
+];
+
+const typeScale = [
+    { cls: "text-4xl", token: "text-4xl" },
+    { cls: "text-3xl", token: "text-3xl" },
+    { cls: "text-2xl", token: "text-2xl" },
+    { cls: "text-xl", token: "text-xl" },
+    { cls: "text-lg", token: "text-lg" },
+    { cls: "text-md", token: "text-md" },
+    { cls: "text-base", token: "text-base" },
+    { cls: "text-sm", token: "text-sm" },
+    { cls: "text-xs", token: "text-xs" },
+];
+
+// The mark at the sizes it actually appears at.
+const markSizes = [
+    { label: "Footer", note: "72px", cls: "h-18 w-18" },
+    { label: "Top bar", note: "32px", cls: "h-8 w-8" },
+    { label: "Favicon", note: "16px", cls: "h-4 w-4" },
+];
+
+const decisions = [
+    {
+        title: "Cool paper, not warm",
+        body: "Greige is the safe personal-site choice, and it was the first one here. This is a drafting sheet instead: a faintly blue graphite ink on a paper that does the same, so a page reads as plotted rather than printed. It also leaves the section tints room to be the only colour on screen.",
+    },
+    {
+        title: "Colour means you went somewhere",
+        body: "Home is the blank stock. Work, projects, writing and the shelf each get one low-chroma tint, and no section is allowed to shout louder than another — the content already does that. The dot grid stays at six percent ink, which is enough to see the sheet and not enough to compete with type.",
+    },
+    {
+        title: "One bar, no page choreography",
+        body: "The top bar sticks and the page slides under blurred glass. There is no scroll animation, no progress line, no page transition: the bar is furniture, and it should still be where you left it when you scroll back up.",
+    },
+    {
+        title: "Annotations, not footnotes",
+        body: "A margin note stays beside the sentence it belongs to. The text is marked with a pen rule, the note is set in handwriting and bracketed, and below 82rem it simply drops under the paragraph. No tooltip, no hover state, nothing to discover by accident.",
+    },
+    {
+        title: "Static by default",
+        body: "Every page is HTML at build time. The JavaScript that ships is small and specific: the alignment of margin notes and the copy-to-clipboard on feeds.",
+    },
+];
+---
+
+<SubpageLayout
+    title="Materials"
+    description="What this site is made of, and the decisions behind it — the paper, the ink, the type, and the parts that are mine rather than borrowed."
+>
+    <div class="flex flex-col gap-24">
+        <!-- Paper -->
+        <section>
+            <h2 class="mb-6 font-mono text-xs tracking-widest text-ink-muted uppercase">
+                Paper &amp; ink
+            </h2>
+            <p class="mb-8 max-w-xl font-mono text-sm">
+                Five tokens, and about as far as the palette goes. Ink never
+                moves. The paper changes per section, and the lifted surface,
+                recessed inset and rule colour are all derived from whatever
+                stock they land on — so every card, well and dotted line follows
+                the room it is in. The dot grid is painted on{" "}
+                <code class="text-ink">&lt;body&gt;</code> at 6% ink, and turns
+                itself off under <code class="text-ink">prefers-contrast</code>.
+            </p>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+                {
+                    colors.map((c) => (
+                        <div class="flex flex-col gap-3">
+                            <div
+                                class:list={[
+                                    "aspect-[4/3] w-full rounded-md border border-ink/10",
+                                    c.swatch,
+                                ]}
+                            />
+                            <div class="font-mono text-sm">
+                                <div>{c.role}</div>
+                                <div class="text-ink-muted">{c.name}</div>
+                                <div class="text-ink-muted">{c.value}</div>
+                            </div>
+                        </div>
+                    ))
+                }
+            </div>
+
+            <p class="mt-12 mb-6 max-w-xl font-mono text-sm">
+                The stocks. Low chroma on purpose: these mark which room you are
+                in, not what mood it is in. Home (and the 404) stay blank, since
+                colour should mean you have gone somewhere. The shelf keeps one
+                stock across books and the media logs because they are one
+                room, not two.
+            </p>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                {
+                    stocks.map((stock) => (
+                        <div class="flex flex-col gap-2">
+                            <div
+                                class="aspect-[4/3] w-full rounded-md border border-ink/10"
+                                style={`background-color: ${stock.hex}`}
+                            />
+                            <div class="font-mono text-xs">
+                                <div>{stock.name}</div>
+                                <div class="text-ink-muted">{stock.hex}</div>
+                                <div class="text-ink-muted">{stock.oklch}</div>
+                            </div>
+                        </div>
+                    ))
+                }
+            </div>
+        </section>
+
+        <!-- Type -->
+        <section>
+            <h2 class="mb-6 font-mono text-xs tracking-widest text-ink-muted uppercase">
+                Type
+            </h2>
+            <p class="mb-8 max-w-xl font-mono text-sm">
+                Three faces, each with one job. Mono is the voice of the chrome
+                and of anything you scan; sans is for anything you read; the
+                handwriting is only ever a human aside, never body copy.
+            </p>
+            <div class="flex flex-col divide-y divide-dotted divide-rule">
+                {
+                    typefaces.map((t) => (
+                        <div class="flex flex-col gap-3 py-8 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-8">
+                            <div class="shrink-0 font-mono text-sm sm:w-52">
+                                <div>{t.name}</div>
+                                <div class="text-ink-muted">{t.token}</div>
+                                <div class="text-ink-muted">{t.role}</div>
+                                <div class="text-ink-muted">{t.foundry}</div>
+                            </div>
+                            <p class:list={[t.cls, "text-lg"]}>{t.sample}</p>
+                        </div>
+                    ))
+                }
+            </div>
+
+            <p class="mt-12 mb-6 max-w-xl font-mono text-sm">
+                A fluid scale calibrated to the container, not the viewport:
+                the reading column is 42rem wide, so type sizes are tied to its
+                measure and a line stays near 73 characters however wide the
+                window gets.
+            </p>
+            <div class="flex flex-col divide-y divide-dotted divide-rule">
+                {
+                    typeScale.map((s) => (
+                        <div class="flex items-baseline gap-6 py-4 first:pt-0 last:pb-0">
+                            <span class="w-20 shrink-0 font-mono text-xs text-ink-muted">
+                                {s.token}
+                            </span>
+                            <span class:list={[s.cls, "font-sans font-bold"]}>
+                                Ag
+                            </span>
+                        </div>
+                    ))
+                }
+            </div>
+        </section>
+
+        <!-- The mark -->
+        <section>
+            <h2 class="mb-6 font-mono text-xs tracking-widest text-ink-muted uppercase">
+                The mark
+            </h2>
+            <p class="mb-8 max-w-xl font-mono text-sm">
+                A rounded badge with the letterform knocked out of it. It is the
+                logo, the favicon and the OG card, and it lives at the three
+                sizes it is actually drawn at. The geometry is one 42-unit
+                square, so the mark reads as itself at 16px and at 72px.
+            </p>
+            <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+                {
+                    markSizes.map((m) => (
+                        <div class="flex flex-col items-center gap-4 rounded-md border border-ink/10 bg-inset/40 p-6 text-center">
+                            <Mark class={m.cls} decorative />
+                            <div class="font-mono text-sm">
+                                <div>{m.label}</div>
+                                <div class="text-ink-muted">{m.note}</div>
+                            </div>
+                        </div>
+                    ))
+                }
+            </div>
+        </section>
+
+        <!-- Marks & textures -->
+        <section>
+            <h2 class="mb-6 font-mono text-xs tracking-widest text-ink-muted uppercase">
+                Marks &amp; textures
+            </h2>
+            <p class="mb-8 max-w-xl font-mono text-sm">
+                Ink behaves like ink: it frays, it bleeds, it is never quite
+                square. One shared SVG filter set does that work, and every
+                effect below is a utility class over the same filters — so the
+                site has one hand, not one per component.
+            </p>
+            <div class="flex flex-col divide-y divide-dotted divide-rule">
+                <div class="flex flex-col gap-3 py-6 first:pt-0 sm:flex-row sm:items-center sm:gap-8">
+                    <div class="shrink-0 font-mono text-sm text-ink-muted sm:w-48">
+                        .marker / .marker-hover
+                    </div>
+                    <p class="font-mono text-base">
+                        A highlighter stroke behind the words —{" "}
+                        <span class="marker">drawn, not underlined</span> — and a
+                        wipe-in version for links:{" "}
+                        <a href="/blog" class="marker-hover underline underline-offset-4 hover:no-underline">
+                            read the writing
+                        </a>
+                        .
+                    </p>
+                </div>
+                <div class="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:gap-8">
+                    <div class="shrink-0 font-mono text-sm text-ink-muted sm:w-48">
+                        .analog / .analog-soft
+                    </div>
+                    <p class="font-decorative text-xl">
+                        Handwriting frays at half strength, so a margin note
+                        stays readable.
+                    </p>
+                </div>
+                <div class="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:gap-8">
+                    <div class="shrink-0 font-mono text-sm text-ink-muted sm:w-48">
+                        .analog-ink
+                    </div>
+                    <p class="analog-ink font-sans text-base font-bold">
+                        Stamped ink: ratings, spine titles, the wordmark.
+                    </p>
+                </div>
+                <div class="flex flex-col gap-3 py-6 last:pb-0 sm:flex-row sm:items-center sm:gap-8">
+                    <div class="shrink-0 font-mono text-sm text-ink-muted sm:w-48">
+                        .analog-grain
+                    </div>
+                    <p class="font-mono text-base">
+                        Paper grain on the homepage folders — a static noise
+                        tile, soft-light blended, so it costs one paint.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Decisions -->
+        <section>
+            <h2 class="mb-6 font-mono text-xs tracking-widest text-ink-muted uppercase">
+                Decisions
+            </h2>
+            <p class="mb-8 max-w-xl font-mono text-sm">
+                The rules I keep coming back to, written down so I stop
+                re-deciding them.
+            </p>
+            <div class="flex flex-col divide-y divide-dotted divide-rule">
+                {
+                    decisions.map((d) => (
+                        <div class="flex flex-col gap-2 py-6 first:pt-0 last:pb-0 sm:flex-row sm:gap-8">
+                            <h3 class="shrink-0 font-mono text-sm text-ink-muted sm:w-48">
+                                {d.title}
+                            </h3>
+                            <p class="max-w-xl text-sm leading-relaxed">
+                                {d.body}
+                            </p>
+                        </div>
+                    ))
+                }
+            </div>
+        </section>
+
+        <!-- Built with -->
+        <section>
+            <h2 class="mb-6 font-mono text-xs tracking-widest text-ink-muted uppercase">
+                Built with
+            </h2>
+            <p class="max-w-xl font-mono text-base">
+                Astro, Tailwind CSS and Sätteri, the native Markdown pipeline
+                extended with one small plugin for the margin notes. Sections
+                (books, projects, writing) are Markdown files in this
+                repository.
+            </p>
+            <p class="mt-6 max-w-xl font-mono text-sm text-ink-muted">
+                No analytics, no cookies, no consent banner, no dark mode. The
+                palette is one light sheet, and colour means you have gone
+                somewhere.
+            </p>
+            <p class="mt-6 font-mono text-sm text-ink-muted">
+                Current state <a href="/changelog" class="marker-hover underline underline-offset-4 hover:no-underline">v{latest.version}</a>.
+            </p>
+        </section>
+    </div>
+</SubpageLayout>

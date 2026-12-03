@@ -1,0 +1,272 @@
+---
+import { contactLinks } from "../data/links";
+import { site } from "../data/site";
+import ArticleLayout from "../layouts/ArticleLayout.astro";
+import Button from "../components/ui/Button.astro";
+import SparklesText from "../components/ui/SparklesText.astro";
+import { Icon } from "astro-icon/components";
+import {
+    graphSchema,
+    personSchema,
+    profilePageSchema,
+    websiteSchema,
+} from "../utils/schema";
+
+// Used on the page and in the meta description below — declared once.
+const headline =
+    "Data scientist and AI engineer. I take a problem from the data, through the model, to the interface someone actually uses.";
+const intro =
+    "Most of my work has the same arc: understand the data, build the thing that answers the question, then put it where someone can act on it. Sometimes the answer is a forecast, sometimes an anomaly score, sometimes an LLM-backed tool. The stack changes; the arc does not.";
+
+// ArticleLayout passes hideHero, so this only reaches the meta tag.
+const metaDescription = `${site.name} — data scientist and AI engineer in Indonesia, working remote across data science, machine learning engineering, MLOps and LLM systems, with production experience in telecom, energy, FMCG and manufacturing.`;
+
+const facets: { icon: string; title: string; body: string }[] = [
+    {
+        icon: "ph:magnifying-glass-bold",
+        title: "Data science",
+        body: "Framing the question and finding out whether it can be answered: cleaning, exploring, testing, and the statistics that keep a conclusion honest. A model is one possible answer, and often not the first one.",
+    },
+    {
+        icon: "ph:code-bold",
+        title: "Machine learning engineering",
+        body: "Models that run against live data rather than notebooks: feature pipelines, evaluation, drift, retraining, and a fallback for the day the model is wrong.",
+    },
+    {
+        icon: "ph:robot-bold",
+        title: "AI engineering",
+        body: "LLM systems built to be measured: retrieval, tool use, agents, structured outputs and evals. Context and prompt work treated as engineering, not vibes.",
+    },
+    {
+        icon: "ph:gear-six-bold",
+        title: "MLOps",
+        body: "Getting it out of the notebook and keeping it there: containers, pipelines, scheduled retraining, monitoring, and the cloud plumbing underneath.",
+    },
+    {
+        icon: "ph:browsers-bold",
+        title: "Fullstack engineering",
+        body: "The interface the answer arrives in: APIs, dashboards, alerting and the data model. I write the front end as well as the back, because the last mile is usually the part nobody owns.",
+    },
+    {
+        icon: "ph:chat-circle-bold",
+        title: "Teaching it",
+        body: "Over 80 live sessions and 100+ learners. Explaining a model to the people who will act on it is part of shipping it, and it is the fastest way to find out whether I actually understand it myself.",
+    },
+];
+
+const details: { label: string; value: string }[] = [
+    {
+        label: "Focus",
+        value: "Data science, machine learning, MLOps, LLM systems",
+    },
+    {
+        label: "Tools",
+        value: "Python, PyTorch, TensorFlow, scikit-learn, pandas, Spark, SQL, FastAPI, MLflow, Docker, TypeScript, Go, Rust",
+    },
+    {
+        label: "Industries",
+        value: "Telecom, energy, FMCG, manufacturing",
+    },
+    {
+        label: "Languages",
+        value: "Indonesian (native), English (professional)",
+    },
+];
+
+const experience: {
+    period: string;
+    role: string;
+    org: string;
+    body: string;
+}[] = [
+    {
+        period: "2025 — 2026",
+        role: "Data Scientist Intern",
+        org: "PT Amerta Indah Otsuka",
+        body: "Predictive maintenance for 100+ machines and sensors: deep-learning anomaly detection, statistical process control and pre-alarm alerting. Manual monitoring effort fell by 75%.",
+    },
+    {
+        period: "2024 — 2026",
+        role: "Machine Learning Facilitator",
+        org: "Dicoding Indonesia",
+        body: "Five cohorts of intermediate and advanced machine learning, 80+ live sessions, 100+ learners. Sixty participant projects reached deployment.",
+    },
+    {
+        period: "2022 — 2026",
+        role: "B.A.Sc. Computer Science",
+        org: "Politeknik Negeri Malang",
+        body: "3.88/4.00. Final project: TimesNet anomaly detection on dual-axis pump vibration. Technical mentor at WRI, and the department's Outstanding Student in 2023.",
+    },
+];
+
+const sectionHeading = "scroll-mt-8 text-lg font-bold";
+const structuredData = graphSchema([
+    personSchema,
+    websiteSchema,
+    profilePageSchema(new URL(Astro.url.pathname, Astro.site).href, metaDescription),
+]);
+---
+
+{
+    /* No rail: too few sections for a contents list to be navigation rather
+    than furniture. */
+}
+<ArticleLayout
+    title="Work"
+    documentTitle={`${site.role} — ${site.name}`}
+    description={metaDescription}
+    structuredData={structuredData}
+>
+    <div class="mt-4">
+        <header class="flex flex-col gap-6">
+            <p class="font-mono text-sm text-ink-muted">
+                {site.name} — {site.location}
+            </p>
+            <h1 class="max-w-lead text-2xl font-bold text-balance">{headline}</h1>
+            <p class="max-w-lead text-prose leading-relaxed">
+                {intro} I have done it for machine telemetry, telecom billing,
+                electricity load, delivery logistics and LLM-backed tools. That
+                range is deliberate: the domain changes, the way I work does
+                not.
+            </p>
+        </header>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+            <Button
+                href={contactLinks.email.href}
+                variant="primary"
+                data-hover-sound="sparkle"
+            >
+                <SparklesText sparklesCount={6} size={13}>
+                    Get in touch
+                </SparklesText>
+            </Button>
+            <Button
+                href={contactLinks.linkedin.href}
+                external
+                data-hover-sound="cta"
+            >
+                LinkedIn
+            </Button>
+            <Button
+                href="/cv"
+                data-hover-sound="cta"
+            >
+                View CV
+            </Button>
+        </div>
+
+        <div class="mt-24 flex flex-col gap-24">
+            <section>
+                <dl
+                    class="divide-y divide-dotted divide-rule border-y border-dotted border-rule"
+                >
+                    {
+                        details.map((detail) => (
+                            <div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                                <dt class="font-mono text-sm text-ink-muted">
+                                    {detail.label}
+                                </dt>
+                                <dd class="font-mono text-sm">
+                                    {detail.value}
+                                </dd>
+                            </div>
+                        ))
+                    }
+                </dl>
+            </section>
+
+            <section>
+                <h2 id="what-i-do" class={sectionHeading}>
+                    What I do
+                </h2>
+                <p class="mt-2 text-prose leading-relaxed">
+                    Six things. On a project they interleave, but this is roughly the order they matter in.
+                </p>
+                <div class="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2">
+                    {
+                        facets.map((facet) => (
+                            <div>
+                                <h3 class="flex items-center gap-2.5 text-prose font-bold">
+                                    <Icon
+                                        name={facet.icon}
+                                        size={20}
+                                        aria-hidden="true"
+                                        class="shrink-0 opacity-60"
+                                    />
+                                    {facet.title}
+                                </h3>
+                                <p class="mt-2 text-prose leading-relaxed">
+                                    {facet.body}
+                                </p>
+                            </div>
+                        ))
+                    }
+                </div>
+            </section>
+
+            <section>
+                <h2 id="experience" class={sectionHeading}>
+                    Experience
+                </h2>
+                <ol
+                    class="mt-8 flex flex-col divide-y divide-dotted divide-rule border-y border-dotted border-rule"
+                >
+                    {
+                        experience.map((entry) => (
+                            <li class="grid grid-cols-1 gap-2 py-6 sm:grid-cols-[9rem_1fr] sm:gap-6">
+                                <p class="font-mono text-sm text-ink-muted">
+                                    {entry.period}
+                                </p>
+                                <div>
+                                    <p class="text-prose font-bold">
+                                        {entry.role}
+                                    </p>
+                                    <p class="font-mono text-sm text-ink-muted">
+                                        {entry.org}
+                                    </p>
+                                    <p class="mt-2 text-prose leading-relaxed">
+                                        {entry.body}
+                                    </p>
+                                </div>
+                            </li>
+                        ))
+                    }
+                </ol>
+            </section>
+
+            <section>
+                <h2 id="where-i-come-from" class={sectionHeading}>
+                    Where I come from
+                </h2>
+                <div
+                    class="mt-5 flex flex-col gap-4 text-prose leading-relaxed"
+                >
+                    <p>
+                        I came to data science from software engineering, and
+                        the order still shapes how I work. Building the software
+                        first teaches you early that a model is one component
+                        among many, and rarely the one that decides whether the
+                        system is useful. It also means the deployment, the
+                        interface and the pager are not somebody else's problem.
+                    </p>
+                    <p>
+                        I like the generalist shape of this work. A data
+                        scientist who can also write the service, run the
+                        pipeline and evaluate an LLM system is useful precisely
+                        because those things are not separate in practice: the
+                        metric you choose changes the data you collect, and the
+                        interface decides whether anyone trusts the answer.
+                    </p>
+                    <p>
+                        The domains I have worked in so far are telecom, energy,
+                        FMCG and manufacturing. What carried across them was not
+                        industry knowledge but method: frame the question, get
+                        the data honest, build the smallest thing that answers
+                        it, then measure whether it still does next month.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+</ArticleLayout>

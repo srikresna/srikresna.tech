@@ -1,0 +1,346 @@
+---
+export interface RailSection {
+    id: string;
+    text: string;
+    nested?: boolean;
+    depth?: number;
+}
+
+interface Props {
+    sections: RailSection[];
+    label?: string;
+    variant?: "inline" | "rail";
+    class?: string;
+}
+
+const {
+    sections,
+    label = "Contents",
+    variant = "inline",
+    class: className = "",
+} = Astro.props;
+
+const show = sections.length >= 2;
+const dense = sections.length > 20;
+
+const indentLevel = (section: RailSection) => {
+    if (typeof section.depth === "number") {
+        return Math.max(0, Math.min(2, section.depth - 2));
+    }
+    return section.nested ? 1 : 0;
+};
+
+const formatIndex = (index: number) => `${String(index + 1).padStart(2, "0")}.`;
+---
+
+{
+    show &&
+        (variant === "rail" ? (
+            <nav
+                aria-label={label}
+                data-rail-root
+                data-rail-dense={dense ? "" : undefined}
+                class:list={["rail-nav", className]}
+            >
+                <p class="font-mono text-2xs tracking-wide text-ink-muted">
+                    {label}
+                </p>
+                <ol class="rail-list mt-3 flex flex-col">
+                    {sections.map((section, index) => (
+                        <li
+                            class="rail-item"
+                            data-indent={indentLevel(section)}
+                        >
+                            <a
+                                href={`#${section.id}`}
+                                data-rail-link
+                                title={section.text}
+                                class="rail-link rail-link-compact"
+                            >
+                                <span class="rail-num" aria-hidden="true">
+                                    {formatIndex(index)}
+                                </span>
+                                <span class="rail-title">{section.text}</span>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            </nav>
+        ) : (
+            <details
+                data-rail-root
+                class={`rail-details group text-xs ${className}`}
+            >
+                <summary
+                    aria-label={label}
+                    class="inline-flex cursor-pointer items-center gap-2 py-2 font-mono text-ink-muted transition-colors hover:text-ink"
+                >
+                    <span aria-hidden="true" class="caret inline-block">
+                        ›
+                    </span>
+                    {label} ({sections.length})
+                </summary>
+                <ol class="rail-inline-list mt-1.5 flex flex-col gap-1">
+                    {sections.map((section, index) => (
+                        <li
+                            class="rail-item"
+                            data-indent={indentLevel(section)}
+                        >
+                            <a
+                                href={`#${section.id}`}
+                                data-rail-link
+                                class="rail-link"
+                            >
+                                <span class="rail-num" aria-hidden="true">
+                                    {formatIndex(index)}
+                                </span>
+                                <span class="rail-title-wrap">
+                                    {section.text}
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            </details>
+        ))
+}
+
+<style>
+    .rail-details > summary {
+        list-style: none;
+    }
+
+    .rail-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .caret {
+        transition: transform 150ms ease;
+    }
+
+    .rail-details[open] > summary .caret {
+        transform: rotate(90deg);
+    }
+
+    .rail-list {
+        gap: 0.25rem;
+        padding-inline: 0.2rem;
+    }
+
+    [data-rail-dense] .rail-list {
+        gap: 0.1rem;
+    }
+
+    .rail-inline-list {
+        padding-inline: 0.2rem;
+    }
+
+    .rail-item {
+        min-width: 0;
+    }
+
+    .rail-item[data-indent="1"] {
+        padding-inline-start: 0.85rem;
+    }
+
+    .rail-item[data-indent="2"] {
+        padding-inline-start: 1.7rem;
+    }
+
+    .rail-link {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.45rem;
+        max-width: 100%;
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        line-height: 1.35;
+        color: color-mix(in srgb, var(--color-ink) 74%, transparent);
+        -webkit-text-stroke-width: 0.35px;
+        -webkit-text-stroke-color: transparent;
+        paint-order: stroke fill;
+        transition:
+            color 180ms var(--ease-out, ease-out),
+            -webkit-text-stroke-color 180ms var(--ease-out, ease-out);
+    }
+
+    [data-rail-dense] .rail-link-compact {
+        line-height: 1.25;
+    }
+
+    .rail-num {
+        flex-shrink: 0;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        color: color-mix(in srgb, var(--color-ink) 44%, transparent);
+        -webkit-text-stroke-color: transparent;
+        transition: color 180ms var(--ease-out, ease-out);
+    }
+
+    .rail-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .rail-title-wrap {
+        min-width: 0;
+    }
+
+    .rail-link::after {
+        content: "";
+        position: absolute;
+        inset-inline: -0.18rem;
+        top: 52%;
+        height: 1.5px;
+        border-radius: 9999px;
+        background-color: color-mix(in srgb, var(--color-ink) 46%, transparent);
+        transform: translateY(-50%) rotate(-0.6deg) scaleX(0);
+        transform-origin: left center;
+        pointer-events: none;
+        filter: url(#analog-soft);
+        transition:
+            transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 180ms ease-out;
+    }
+
+    .rail-link[data-rail-passed] {
+        color: color-mix(in srgb, var(--color-ink) 42%, transparent);
+    }
+
+    .rail-link[data-rail-passed] .rail-num {
+        color: color-mix(in srgb, var(--color-ink) 36%, transparent);
+    }
+
+    .rail-link[data-rail-passed]::after {
+        transform: translateY(-50%) rotate(-0.6deg) scaleX(1);
+    }
+
+    .rail-link[aria-current] {
+        color: var(--color-ink);
+        -webkit-text-stroke-color: currentColor;
+    }
+
+    .rail-link[aria-current] .rail-num {
+        color: color-mix(in srgb, var(--color-ink) 54%, transparent);
+    }
+
+    @media (hover: hover) {
+        .rail-link:hover {
+            color: var(--color-ink);
+        }
+
+        .rail-link:hover .rail-num {
+            color: color-mix(in srgb, var(--color-ink) 64%, transparent);
+        }
+
+        .rail-link[data-rail-passed]:hover::after {
+            opacity: 0.35;
+        }
+    }
+
+    .rail-link:focus-visible {
+        color: var(--color-ink);
+        border-radius: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .caret,
+        .rail-link,
+        .rail-num,
+        .rail-link::after {
+            transition: none;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .rail-link::after {
+            filter: none;
+        }
+    }
+</style>
+
+<script>
+    const links = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("[data-rail-link]"),
+    );
+    const roots = Array.from(document.querySelectorAll("[data-rail-root]"));
+
+    if (links.length > 0) {
+        const pairs = links
+            .map((link) => ({
+                link,
+                heading: document.getElementById(
+                    decodeURIComponent(link.hash.slice(1)),
+                ),
+            }))
+            .filter(
+                (p): p is { link: HTMLAnchorElement; heading: HTMLElement } =>
+                    p.heading !== null,
+            );
+
+        const headings = [...new Set(pairs.map((p) => p.heading))];
+        const headingIndex = new Map(headings.map((h, i) => [h, i]));
+
+        const OFFSET = 120;
+
+        let currentIndex = -2;
+        let queued = false;
+
+        const update = () => {
+            queued = false;
+
+            let activeIndex = -1;
+            for (let i = 0; i < headings.length; i += 1) {
+                if (headings[i].getBoundingClientRect().top > OFFSET) break;
+                activeIndex = i;
+            }
+
+            const atBottom =
+                window.innerHeight + window.scrollY >=
+                document.documentElement.scrollHeight - 4;
+            if (atBottom && headings.length > 0) {
+                activeIndex = headings.length - 1;
+            }
+
+            if (activeIndex === currentIndex) return;
+            currentIndex = activeIndex;
+
+            for (const { link, heading } of pairs) {
+                const idx = headingIndex.get(heading) ?? -1;
+                if (idx === activeIndex) {
+                    link.setAttribute("aria-current", "location");
+                    link.removeAttribute("data-rail-passed");
+                } else if (activeIndex >= 0 && idx < activeIndex) {
+                    link.removeAttribute("aria-current");
+                    link.setAttribute("data-rail-passed", "");
+                } else {
+                    link.removeAttribute("aria-current");
+                    link.removeAttribute("data-rail-passed");
+                }
+            }
+
+            for (const root of roots) {
+                if (activeIndex >= 0) {
+                    root.setAttribute("data-rail-reading", "");
+                } else {
+                    root.removeAttribute("data-rail-reading");
+                }
+            }
+        };
+
+        const schedule = () => {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(update);
+        };
+
+        addEventListener("scroll", schedule, { passive: true });
+        addEventListener("resize", schedule, { passive: true });
+        update();
+    }
+</script>

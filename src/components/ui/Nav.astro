@@ -1,0 +1,37 @@
+---
+/** Primary navigation: flat links, one style for every item. */
+import { navItems as items } from "../../data/navigation";
+
+interface Props {
+    class?: string;
+}
+const { class: className = "" } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<nav
+    class={`hidden flex-wrap items-center gap-x-4 gap-y-1 font-mono text-sm md:flex ${className}`}
+    aria-label="Primary"
+>
+    <ul class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {
+            items.map((item) => (
+                <li class="nav-item flex items-center">
+                    <a
+                        href={item.href}
+                        class:list={[
+                            "marker-hover underline-offset-4",
+                            isActive(item.href)
+                                ? "underline"
+                                : "text-ink-muted hover:text-ink",
+                        ]}
+                        aria-current={path === item.href ? "page" : undefined}
+                    >
+                        {item.label}
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>

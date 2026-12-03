@@ -1,0 +1,47 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HomeHero from "../components/home/HomeHero.astro";
+import FolderShortcuts from "../components/home/FolderShortcuts.astro";
+import ProjectsTeaser from "../components/projects/ProjectsTeaser.astro";
+import BlogTeaser from "../components/blog/BlogTeaser.astro";
+import SiteHeader from "../components/ui/SiteHeader.astro";
+import ContactSection from "../components/ui/ContactSection.astro";
+import Footer from "../components/ui/Footer.astro";
+import MobileMenu from "../components/ui/MobileMenu.astro";
+import { site } from "../data/site";
+import { graphSchema, personSchema, websiteSchema } from "../utils/schema";
+
+const structuredData = graphSchema([personSchema, websiteSchema]);
+---
+
+<Layout
+    title={`${site.name} — ${site.role}`}
+    description={site.description}
+    structuredData={structuredData}
+>
+    {/* One column at least as tall as the viewport: the bar is a full-width
+        sibling of the shell, and `flex-1` keeps the two together at 100dvh. */}
+    <div class="flex min-h-dvh flex-col">
+        <SiteHeader variant="home" />
+
+        {/* No top padding: the bar's own padding is the page's top spacing. */}
+        <div
+            class="home @container mx-auto flex w-full max-w-shell flex-1 flex-col px-gutter pb-8"
+        >
+
+        <main class="flex-1">
+            <HomeHero />
+
+            <div class="mt-32 flex w-full flex-col gap-24">
+                <ProjectsTeaser />
+                <BlogTeaser />
+                <FolderShortcuts />
+                <ContactSection />
+            </div>
+        </main>
+
+            <Footer class="mt-48" />
+            <MobileMenu />
+        </div>
+    </div>
+</Layout>

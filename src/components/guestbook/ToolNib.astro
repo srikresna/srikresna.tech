@@ -1,0 +1,124 @@
+---
+interface Props {
+    tool: "pen" | "marker" | "brush" | "eraser";
+    width?: number;
+    height?: number;
+    miniIcon?: boolean;
+    hidden?: boolean;
+}
+
+const {
+    tool,
+    width = 20,
+    height = 36,
+    miniIcon = false,
+    hidden = false,
+} = Astro.props;
+
+const viewBox = miniIcon ? "0 0 22 36" : "0 0 22 40";
+const bodyBottom = miniIcon ? 36 : 40;
+---
+
+<svg
+    viewBox={viewBox}
+    width={width}
+    height={height}
+    data-gb-mini-icon={miniIcon ? tool : undefined}
+    style={hidden ? "display:none" : undefined}
+    aria-hidden="true"
+>
+    {
+        tool === "pen" && (
+            <>
+                <path
+                    d="M11 3L13.8 13H8.2L11 3Z"
+                    data-tool-color
+                    fill="#12161b"
+                    stroke="rgba(255,255,255,0.45)"
+                    stroke-width="0.7"
+                />
+                <path
+                    d="M7 13H15L16.5 19H5.5L7 13Z"
+                    fill="#2c313b"
+                    stroke="rgba(255,255,255,0.12)"
+                    stroke-width="0.6"
+                />
+                <rect
+                    x="5.5"
+                    y="19"
+                    width="11"
+                    height="2.8"
+                    data-tool-color
+                    fill="#12161b"
+                    stroke="rgba(255,255,255,0.35)"
+                    stroke-width="0.5"
+                />
+                <path d={`M5.5 21.8H16.5L17 ${bodyBottom}H5L5.5 21.8Z`} fill="#525866" />
+            </>
+        )
+    }
+    {
+        tool === "marker" && (
+            <>
+                <path
+                    d="M8.5 5.5C8.5 4.4 9.4 3.5 10.5 3.5H11.5C12.6 3.5 13.5 4.4 13.5 5.5L14.2 13H7.8L8.5 5.5Z"
+                    data-tool-color
+                    fill="#12161b"
+                    stroke="rgba(255,255,255,0.45)"
+                    stroke-width="0.7"
+                />
+                <path
+                    d="M6.8 13H15.2L16.5 19H5.5L6.8 13Z"
+                    fill="#2c313b"
+                    stroke="rgba(255,255,255,0.12)"
+                    stroke-width="0.6"
+                />
+                <rect
+                    x="5.5"
+                    y="19"
+                    width="11"
+                    height="2.8"
+                    data-tool-color
+                    fill="#12161b"
+                    stroke="rgba(255,255,255,0.35)"
+                    stroke-width="0.5"
+                />
+                <path d={`M5.5 21.8H16.5L17 ${bodyBottom}H5L5.5 21.8Z`} fill="#525866" />
+            </>
+        )
+    }
+    {
+        tool === "brush" && (
+            <>
+                <path
+                    d="M11 3C13.8 7 15.2 10.4 13.8 14.5H8.2C6.8 10.4 8.2 7 11 3Z"
+                    data-tool-color
+                    fill="#12161b"
+                    stroke="rgba(255,255,255,0.45)"
+                    stroke-width="0.7"
+                />
+                <rect x="6.5" y="14.5" width="9" height="4.5" rx="0.8" fill="#8b92a1" />
+                <rect
+                    x="5.5"
+                    y="19"
+                    width="11"
+                    height="2.8"
+                    data-tool-color
+                    fill="#12161b"
+                    stroke="rgba(255,255,255,0.35)"
+                    stroke-width="0.5"
+                />
+                <path d={`M5.5 21.8H16.5L17 ${bodyBottom}H5L5.5 21.8Z`} fill="#525866" />
+            </>
+        )
+    }
+    {
+        tool === "eraser" && (
+            <>
+                <rect x="6" y="2" width="10" height="14" rx="3" fill="#f3c1b2" />
+                <rect x="5.2" y="15.5" width="11.6" height="3.2" fill="#8b92a1" />
+                <path d={`M5.2 18.7H16.8L17.2 ${bodyBottom}H4.8L5.2 18.7Z`} fill="#525866" />
+            </>
+        )
+    }
+</svg>

@@ -1,0 +1,87 @@
+---
+import CloseButton from "../../components/ui/CloseButton.astro";
+import { getCollection, render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import {
+    creativeWorkSchema,
+    graphSchema,
+    personSchema,
+    websiteSchema,
+} from "../../utils/schema";
+import { site } from "../../data/site";
+import "../../styles/markdown.css";
+
+// Only for projects with something to read — the rest open their own site
+// (externalUrl) or are a list row and nothing more (no body). Same rule as
+// ProjectList, which decides whether the row links here at all.
+export async function getStaticPaths() {
+    const projects = await getCollection("projects");
+    return projects
+        .filter(
+            (p) => !p.data.externalUrl && !p.data.draft && p.body?.trim(),
+        )
+        .map((project) => ({
+            params: { slug: project.id },
+            props: { project },
+        }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, description, tags, year } = project.data;
+
+const documentTitle = `${title} — Project ${site.titleSuffix}`;
+
+const structuredData = graphSchema([
+    personSchema,
+    websiteSchema,
+    creativeWorkSchema({
+        url: new URL(Astro.url.pathname, Astro.site).href,
+        title,
+        description,
+        keywords: tags,
+        dateCreated: year,
+    }),
+]);
+---
+
+<Layout
+    title={documentTitle}
+    description={description}
+    structuredData={structuredData}
+>
+    <CloseButton href="/projects" />
+
+    {/* A focused reading view. The measure is `prose` (65ch) rather than the
+      `reading` token, since this page aligns to nothing.
+
+      Deliberately no `@container`: without one the fluid type scale falls
+      back to its viewport line, and the oversized title is the page. */}
+    <article class="mx-auto w-full max-w-prose px-gutter py-16 md:py-24">
+        <header>
+            <h1 class="text-3xl font-bold md:text-4xl">{title}</h1>
+            <p class="mt-2 text-lg">{description}</p>
+            {
+                tags && tags.length > 0 && (
+                    <div class="mt-5 flex flex-wrap gap-2">
+                        {tags.map((tag) => (
+                            <span class="rounded-full bg-ink/10 px-3 py-1 font-mono text-sm">
+                                {tag}
+                            </span>
+                        ))}
+                    </div>
+                )
+            }
+            {year && <p class="mt-4 font-mono text-sm text-ink-muted">{year}</p>}
+        </header>
+
+        <div class="blog-prose mt-12">
+            <Content />
+        </div>
+    </article>
+</Layout>
+
+<style>
+</style>
+
+<script src="../../scripts/codeCopy.ts"></script>

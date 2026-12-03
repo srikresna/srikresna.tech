@@ -1,0 +1,126 @@
+---
+/**
+ * Projects as list rows, shared by the homepage teaser and /projects: year,
+ * title, one line, and an arrow for internal or external.
+ *
+ * Not every project gets a detail page: `externalUrl` ones live on their own
+ * site, and one with no body has nothing to open, so it prints as a plain row
+ * with no arrow rather than linking to an empty page. Drafts are the same row
+ * with a "Soon" tag.
+ */
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+    projects: CollectionEntry<"projects">[];
+    /** Full list: descriptions line up in their own column. Teaser: they follow the title. */
+    alignDescriptions?: boolean;
+}
+
+const { projects, alignDescriptions = true } = Astro.props;
+
+/** A project opens a page only when it has an outside URL or a body to read. */
+const hasPage = (project: CollectionEntry<"projects">) =>
+    Boolean(project.data.externalUrl) || Boolean(project.body?.trim());
+
+/** The row is a link only when it is neither a draft nor a bare row. */
+const isLinked = (project: CollectionEntry<"projects">) =>
+    !project.data.draft && hasPage(project);
+
+const linkAttributes = (
+    project: CollectionEntry<"projects">,
+): Record<string, string | undefined> => {
+    if (!isLinked(project)) return {};
+    const external = Boolean(project.data.externalUrl);
+    return {
+        href: project.data.externalUrl || `/projects/${project.id}`,
+        target: external ? "_blank" : undefined,
+        rel: external ? "noopener noreferrer" : undefined,
+    };
+};
+---
+
+<ul
+    class="fade-list divide-y divide-dotted divide-rule border-y border-dotted border-rule"
+>
+    {
+        projects.map((project) => {
+            const { draft } = project.data;
+            const external = Boolean(project.data.externalUrl);
+            const linked = isLinked(project);
+            const Row = linked ? "a" : "div";
+            return (
+                <li>
+                    <Row
+                        {...linkAttributes(project)}
+                        class:list={[
+                            "flex items-start gap-3 py-4 font-mono sm:gap-4 sm:py-5",
+                            draft ? "text-ink-muted" : "ink-row",
+                        ]}
+                    >
+                        <Icon
+                            name="ph:cube-bold"
+                            size={20}
+                            aria-hidden="true"
+                            class="ink-row-mark shrink-0 sm:mt-px"
+                        />
+                        <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
+                            <span class="shrink-0 whitespace-nowrap text-xs text-ink-muted sm:w-28 sm:pt-px sm:text-sm">
+                                {project.data.year}
+                            </span>
+                            {/* Full list: descriptions line up in a column of
+                                their own. Teaser: they sit under the title,
+                                because a three-line description beside an
+                                auto-width title leaves a ragged column that
+                                is wider than the row's real measure. */}
+                            <span
+                                class:list={[
+                                    "flex min-w-0 flex-1 flex-col gap-1",
+                                    alignDescriptions &&
+                                        "@min-[48rem]:flex-row @min-[48rem]:items-baseline @min-[48rem]:gap-4",
+                                ]}
+                            >
+                                <span
+                                    class:list={[
+                                        "ink-row-title text-base leading-snug",
+                                        alignDescriptions &&
+                                            "@min-[48rem]:w-64 @min-[48rem]:shrink-0",
+                                    ]}
+                                >
+                                    {project.data.title}
+                                </span>
+                                <span
+                                    class:list={[
+                                        "text-sm leading-snug text-ink-muted",
+                                        !alignDescriptions && "max-w-[68ch]",
+                                    ]}
+                                >
+                                    {project.data.description}
+                                </span>
+                            </span>
+                        </span>
+                        {draft ? (
+                            <span class="shrink-0 rounded-full border border-dotted border-ink-muted px-2 text-xs leading-relaxed whitespace-nowrap">
+                                Soon
+                            </span>
+                        ) : (
+                            linked && (
+                                <span
+                                    class="ink-row-meta shrink-0 -translate-y-px text-base leading-snug"
+                                    aria-hidden="true"
+                                >
+                                    {external ? "↗" : "→"}
+                                </span>
+                            )
+                        )}
+                        {external && linked && (
+                            <span class="sr-only">
+                                Opens on an external site in a new tab
+                            </span>
+                        )}
+                    </Row>
+                </li>
+            );
+        })
+    }
+</ul>

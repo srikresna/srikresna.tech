@@ -1,0 +1,100 @@
+---
+import { site } from "../data/site";
+import SubpageLayout from "../layouts/SubpageLayout.astro";
+
+/**
+ * Legal notice for a personal site run from Indonesia: who publishes it, what
+ * may be reused, and what it stores. The wording stays plain because this is
+ * one person writing, not a company — but the claims have to be true, so the
+ * privacy section describes what the site actually does: no cookies, no
+ * analytics, no accounts, no forms.
+ */
+const sections: { title: string; body: string }[] = [
+    {
+        title: "What this site is",
+        body: "A personal website. Everything here is written in a personal capacity, not on behalf of an employer or client, and nothing on it is advertising. Opinions are mine and change as I learn.",
+    },
+    {
+        title: "Content and liability",
+        body: "I write to be accurate, but nothing here comes with a warranty: code samples, numbers and conclusions may be wrong, and they are not advice for your own systems. Links to other sites are pointers, not endorsements — what happens after you follow one is outside my control. If something here is wrong or infringing, write to me and I will correct or remove it.",
+    },
+    {
+        title: "Copyright",
+        body: "The writing, code and images I made are mine, under the copyright law of the Republic of Indonesia (Law No. 28 of 2014 on Copyright). You are welcome to quote a passage or reuse a snippet with attribution and a link back; republishing a whole piece, or using the code as part of a commercial product, needs my written permission. Third-party material — book covers, fonts, trademarks — stays with its owners and is used here to identify or describe it.",
+    },
+    {
+        title: "Privacy",
+        body: "This site sets no cookies, runs no analytics, has no accounts and no forms. Nothing you do here is profiled, and there is nothing to consent to. Hosting a site still means requests arrive somewhere: my host may keep standard server logs (IP address, time, requested URL) for security and operations, and those are not used to track anyone. If you write to me by email, I use the message to reply and nothing else, and I do not share or sell it.",
+    },
+    {
+        title: "Governing law",
+        body: "This notice and any use of the site are governed by the laws of the Republic of Indonesia.",
+    },
+];
+---
+
+<SubpageLayout
+    title="Legal notice"
+    description="Who runs this site, what you may reuse, and what it stores about you: nothing."
+>
+    <div class="flex flex-col gap-16">
+        <!-- Publisher · Contact -->
+        <section class="grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2">
+            <div>
+                <h2
+                    class="mb-4 font-mono text-xs tracking-widest text-ink-muted uppercase"
+                >
+                    Publisher
+                </h2>
+                <ul class="flex flex-col gap-1 font-mono text-base">
+                    <li>{site.name}</li>
+                    <li>{site.location}</li>
+                    <li>{site.url.replace(/^https?:\/\//, "")}</li>
+                </ul>
+            </div>
+            <div>
+                <h2
+                    class="mb-4 font-mono text-xs tracking-widest text-ink-muted uppercase"
+                >
+                    Contact
+                </h2>
+                <ul class="flex flex-col gap-1 font-mono text-base">
+                    <li>
+                        <a
+                            href={`mailto:${site.email}`}
+                            class="marker-hover underline underline-offset-4 hover:no-underline"
+                        >
+                            {site.email}
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href={`https://github.com/${site.github}`}
+                            target="_blank"
+                            rel="me noopener noreferrer"
+                            class="marker-hover underline underline-offset-4 hover:no-underline"
+                        >
+                            github.com/{site.github} ↗
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Notice sections -->
+        <div class="flex flex-col divide-y divide-dotted divide-rule">
+            {
+                sections.map((s) => (
+                    <section class="py-10 first:pt-0">
+                        <h2 class="mb-4 font-mono text-xs tracking-widest text-ink-muted uppercase">
+                            {s.title}
+                        </h2>
+                        <p class="max-w-2xl font-mono text-base">
+                            {s.body}
+                        </p>
+                    </section>
+                ))
+            }
+        </div>
+    </div>
+</SubpageLayout>

@@ -1,0 +1,190 @@
+---
+export interface Props {
+    class?: string;
+}
+const { class: className = "" } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 7);
+const fillId = `fs-fill-${uid}`;
+const uclClipId = `fs-ucl-${uid}`;
+const areaClipId = `fs-area-${uid}`;
+const fcClipId = `fs-fc-${uid}`;
+---
+
+<svg
+    class:list={["footer-signal", className]}
+    data-footer-signal
+    data-anomaly-active="true"
+    viewBox="0 0 184 44"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    role="presentation"
+    aria-hidden="true"
+>
+    <defs>
+        <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+        </linearGradient>
+        <clipPath id={uclClipId}>
+            <rect class="clip-ucl" x="0" y="0" width="184" height="44" />
+        </clipPath>
+        <clipPath id={areaClipId}>
+            <rect class="clip-area" x="0" y="0" width="144" height="44" />
+        </clipPath>
+        <clipPath id={fcClipId}>
+            <rect class="clip-fc" x="140" y="0" width="44" height="44" />
+        </clipPath>
+    </defs>
+
+    <g clip-path={`url(#${uclClipId})`}>
+        <line
+            class="signal-ucl"
+            x1="14"
+            y1="14"
+            x2="168"
+            y2="14"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-dasharray="2 3"
+        />
+    </g>
+
+    <g clip-path={`url(#${areaClipId})`}>
+        <path
+            class="signal-area"
+            d="M2 43.25 C12 43.25, 16 32, 24 31 C31 30, 35 23, 43 25 C50 27, 54 34, 62 32 C70 30, 74 22, 82 24 C90 26, 94 31, 102 28 C109 25, 114 7, 122 7 C130 7, 134 26, 142 28 L142 43.25 Z"
+            fill={`url(#${fillId})`}
+        />
+    </g>
+
+    <path
+        class="signal-observed"
+        pathLength="100"
+        d="M2 43.25 C12 43.25, 16 32, 24 31 C31 30, 35 23, 43 25 C50 27, 54 34, 62 32 C70 30, 74 22, 82 24 C90 26, 94 31, 102 28 C109 25, 114 7, 122 7 C130 7, 134 26, 142 28"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    />
+
+    <g clip-path={`url(#${fcClipId})`}>
+        <path
+            class="signal-forecast"
+            d="M142 28 C150 30, 155 24, 163 29 C170 33, 174 43.25, 182 43.25"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-dasharray="2.5 3.5"
+        />
+    </g>
+
+    <circle
+        class="signal-ring"
+        cx="122"
+        cy="7"
+        r="5"
+        stroke="currentColor"
+        stroke-width="1"
+    />
+    <circle class="signal-peak" cx="122" cy="7" r="2.2" fill="currentColor" />
+    <circle class="signal-split" cx="142" cy="28" r="1.6" fill="currentColor" />
+</svg>
+
+<script src="../../scripts/footerSignal.ts"></script>
+
+<style>
+    .footer-signal {
+        --obs: 1;
+        --ucl: 1;
+        --anom: 1;
+        --fc: 1;
+        display: block;
+        height: auto;
+        color: var(--color-ink);
+        overflow: visible;
+    }
+
+    .clip-ucl {
+        transform: scaleX(var(--ucl));
+        transform-origin: 0 0;
+    }
+
+    .clip-area {
+        transform: scaleX(var(--obs));
+        transform-origin: 0 0;
+    }
+
+    .clip-fc {
+        transform: scaleX(var(--fc));
+        transform-origin: 140px 0;
+    }
+
+    .signal-ucl {
+        opacity: calc(var(--ucl) * 0.26);
+    }
+
+    .signal-area {
+        opacity: var(--obs);
+    }
+
+    .signal-observed {
+        stroke-dasharray: 100;
+        stroke-dashoffset: calc((1 - var(--obs)) * 100);
+        filter: url(#analog-soft);
+    }
+
+    .signal-forecast {
+        opacity: calc(var(--fc) * 0.55);
+        filter: url(#analog-soft);
+    }
+
+    .signal-peak,
+    .signal-split,
+    .signal-ring {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    .signal-peak {
+        opacity: var(--anom);
+        transform: scale(calc(0.35 + var(--anom) * 0.65));
+    }
+
+    .signal-split {
+        opacity: calc(var(--fc) * 0.7);
+        transform: scale(calc(0.4 + var(--fc) * 0.6));
+    }
+
+    .signal-ring {
+        opacity: calc(var(--anom) * 0.4);
+        transform: scale(var(--anom));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .footer-signal[data-anomaly-active="true"] .signal-ring {
+            animation: anomaly-pulse 3.2s ease-out infinite;
+        }
+    }
+
+    @keyframes anomaly-pulse {
+        0% {
+            transform: scale(0.85);
+            opacity: 0.55;
+        }
+        70% {
+            transform: scale(1.45);
+            opacity: 0;
+        }
+        100% {
+            transform: scale(1.45);
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .signal-observed,
+        .signal-forecast {
+            filter: none;
+        }
+    }
+</style>

@@ -1,0 +1,165 @@
+---
+/**
+ * The top bar, shared by the homepage and every subpage: mark or wordmark on
+ * the left, the primary nav in the centre, the feed menu on the right.
+ *
+ * Two things about its geometry, both load-bearing:
+ *
+ *  1. It is full-bleed. The header spans the page's own width and puts the
+ *     gutters on the inside, instead of sitting inside a padded shell and
+ *     growing back out with `calc(50% - 50vw)`. That old spell is `100vw`
+ *     wide, and `100vw` includes the scrollbar — so with a real scrollbar
+ *     the frosted strip overhung the document by ~15px, got clipped
+ *     mid-blur, and left a grey smear in the corner. Now the strip is simply
+ *     `inset: 0` of a box that is exactly the document's width.
+ *
+ *  2. The frost is progressive. One blur radius cannot be gentle at the edge
+ *     and heavy behind the nav: a single backdrop filter has one strength
+ *     everywhere in its box. So the strip stacks five layers, each with its own
+ *     radius and its own masked band; the bands overlap, so they accumulate
+ *     into one ramp. `LAYERS` below is the whole tuning surface.
+ *
+ * A mask and a `backdrop-filter` may share one element (each layer relies on
+ * that). Put the mask on a *parent* and the filter on its child and the blur
+ * vanishes — the mask isolates the subtree and the filter has nothing to
+ * sample. And authoring `-webkit-backdrop-filter` beside `backdrop-filter`
+ * makes Lightning CSS emit only the alias, which Chromium reports as `none`.
+ */
+import Mark from "../Mark.astro";
+import Nav from "./Nav.astro";
+import RssDropdown from "./RssDropdown.astro";
+import SoundToggle from "./SoundToggle.astro";
+import Wordmark from "./Wordmark.astro";
+
+interface Props {
+    /** Home shows the wordmark; subpages show the mark as a way back. */
+    variant?: "home" | "page";
+}
+
+const { variant = "page" } = Astro.props;
+
+/*
+  One layer per strength, weakest first.
+
+  `reach` is where that layer is still at full strength, `fade` where it has
+  gone completely — both as a share of the stack's height, measured from the
+  top. The widths shrink as the blur grows, which is the whole trick: the
+  gentlest layer covers the entire band and hands over to the next as it fades,
+  so the five of them accumulate into one continuous ramp rather than five
+  visible steps.
+*/
+const LAYERS = [
+    { blur: 1.5, reach: 40, fade: 100 },
+    { blur: 4, reach: 30, fade: 84 },
+    { blur: 9, reach: 21, fade: 66 },
+    { blur: 18, reach: 13, fade: 48 },
+    { blur: 30, reach: 6, fade: 32 },
+];
+---
+
+<header class="site-header" data-site-header>
+    <div class="frost" aria-hidden="true">
+        {
+            LAYERS.map((layer) => (
+                <span
+                    class="layer"
+                    style={`--blur: ${layer.blur}px; --fade: ${layer.fade}%; --reach: ${layer.reach}%`}
+                />
+            ))
+        }
+        <!-- A paper wash over the deepest part only, so the nav keeps its
+             contrast without the bar reading as a solid panel. -->
+        <span class="wash" />
+    </div>
+
+    <div
+        class="shell grid grid-cols-[1fr_auto_1fr] items-center gap-4"
+    >
+        <div class="justify-self-start">
+            {
+                variant === "home" ? (
+                    <Wordmark />
+                ) : (
+                    <a href="/" aria-label="Back to homepage" class="flex">
+                        <Mark class="h-8 w-8" decorative />
+                    </a>
+                )
+            }
+        </div>
+        <Nav class="justify-self-center" />
+        <!-- col-start-3 keeps the icons right when the nav (col 2) is
+             display:none on mobile and would otherwise leave its cell to
+             auto-placement. -->
+        <div class="col-start-3 flex items-center gap-0.5 justify-self-end">
+            <SoundToggle />
+            <RssDropdown />
+        </div>
+    </div>
+</header>
+
+<style>
+    .site-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 40;
+        isolation: isolate;
+        /* Symmetric, and the page's only top spacing: the content below starts
+           right where this ends, so there is no gap above the bar. */
+        padding-block: 0.7rem;
+        background-color: transparent;
+    }
+
+    /* The shell the contents line up with; the header itself is full-bleed. */
+    .shell {
+        margin-inline: auto;
+        max-inline-size: var(--container-shell);
+        padding-inline: var(--spacing-gutter);
+    }
+
+    /*
+      The stack. Exactly the header's width — no viewport units, so it can
+      never overhang the document and get clipped mid-blur — and taller than the
+      bar by 3.5rem, which is where the gentlest layer fades out.
+    */
+    .frost {
+        position: absolute;
+        z-index: -1;
+        inset-inline: 0;
+        inset-block-start: 0;
+        block-size: calc(100% + 3.5rem);
+        pointer-events: none;
+    }
+
+    .layer {
+        position: absolute;
+        inset: 0;
+        backdrop-filter: blur(var(--blur));
+        /* Opaque from the top down to `--reach`, then out to nothing — so each
+           layer's blur is full strength behind the nav and dissolves into the
+           page at its own distance. */
+        mask-image: linear-gradient(
+            to bottom,
+            #000 0%,
+            #000 var(--reach),
+            transparent var(--fade)
+        );
+    }
+
+    /*
+      The wash: paper, faint, over the upper half where the nav sits. Without
+      it, a dark paragraph under 30px of blur becomes an even dark rectangle and
+      the nav's contrast drops; with it, the same paragraph reads as a rumour
+      behind paper.
+    */
+    .wash {
+        position: absolute;
+        inset: 0 0 auto;
+        block-size: 40%;
+        background-image: linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--color-paper) 52%, transparent) 0%,
+            color-mix(in srgb, var(--color-paper) 28%, transparent) 70%,
+            transparent 100%
+        );
+    }
+</style>

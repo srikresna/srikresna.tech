@@ -1,0 +1,369 @@
+---
+import { REACTIONS } from "../../utils/reactions";
+
+interface Props {
+    slug: string;
+    variant?: "rail" | "footer";
+    class?: string;
+}
+
+const { slug, variant = "rail", class: className = "" } = Astro.props;
+const pips = [1, 2, 3, 4, 5];
+---
+
+<div
+    class:list={["rx-strip", `rx-${variant}`, className]}
+    data-reactions-root
+    data-slug={slug}
+    data-variant={variant}
+    role="group"
+    aria-label="Article reactions"
+>
+    {
+        REACTIONS.map((item) => (
+            <button
+                type="button"
+                class="rx-btn"
+                data-reaction-btn={item.id}
+                data-label={item.label}
+                data-count="0"
+                data-user-count="0"
+                style={`--accent: ${item.color}`}
+                aria-label={`${item.label}: 0 reactions`}
+            >
+                <span class="rx-kbd-tip" aria-hidden="true">{item.label}</span>
+                <span class="rx-icon-wrap" aria-hidden="true">
+                    <span class="rx-ring" data-rx-ring />
+                    <svg
+                        class="rx-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        set:html={item.svgInner}
+                    />
+                </span>
+                <span class="rx-count" data-rx-count>0</span>
+                <span class="rx-pips" aria-hidden="true">
+                    {pips.map((n) => (
+                        <span class="rx-pip" data-rx-pip={n} />
+                    ))}
+                </span>
+            </button>
+        ))
+    }
+</div>
+
+<style>
+    .rx-strip {
+        user-select: none;
+    }
+
+    .rx-rail {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.1rem;
+        padding-top: 0.75rem;
+        border-top: 1px dotted var(--color-rule);
+    }
+
+    .rx-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        padding-top: 1.5rem;
+        border-top: 1px dotted var(--color-rule);
+    }
+
+    .rx-btn {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.22rem;
+        padding: 0.3rem 0.15rem;
+        border-radius: 0.4rem;
+        cursor: pointer;
+        color: color-mix(in srgb, var(--color-ink) 52%, transparent);
+        transition:
+            color 160ms ease-out,
+            background-color 160ms ease-out,
+            transform 140ms ease-out;
+    }
+
+    .rx-footer .rx-btn {
+        min-width: 3.1rem;
+        padding: 0.4rem 0.35rem;
+    }
+
+    .rx-btn[data-active="true"] {
+        color: var(--accent);
+    }
+
+    .rx-icon-wrap {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 1.35rem;
+        height: 1.35rem;
+    }
+
+    .rx-footer .rx-icon-wrap {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .rx-icon {
+        width: 1.15rem;
+        height: 1.15rem;
+        transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1.3);
+    }
+
+    .rx-footer .rx-icon {
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+
+    .rx-ring {
+        position: absolute;
+        inset: -3px;
+        border-radius: 9999px;
+        border: 1.5px solid var(--accent);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .rx-btn.is-bursting .rx-ring {
+        animation: rx-shockwave 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .rx-btn.is-popping .rx-icon {
+        animation: rx-icon-pop 280ms cubic-bezier(0.2, 0.9, 0.25, 1.45);
+    }
+
+    .rx-btn.is-maxed .rx-icon {
+        animation: rx-icon-wiggle 300ms ease-in-out;
+    }
+
+    .rx-count {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+    }
+
+    .rx-footer .rx-count {
+        font-size: 0.75rem;
+    }
+
+    .rx-pips {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        height: 3px;
+        opacity: 0;
+        transition: opacity 160ms ease-out;
+    }
+
+    .rx-btn[data-active="true"] .rx-pips {
+        opacity: 1;
+    }
+
+    .rx-pip {
+        width: 4px;
+        height: 1.75px;
+        border-radius: 9999px;
+        background-color: color-mix(in srgb, var(--color-ink) 20%, transparent);
+        transition:
+            background-color 160ms ease-out,
+            transform 180ms cubic-bezier(0.2, 0.9, 0.25, 1.3);
+    }
+
+    .rx-footer .rx-pip {
+        width: 5px;
+        height: 2px;
+    }
+
+    .rx-pip[data-filled="true"] {
+        background-color: var(--accent);
+        transform: scaleY(1.25);
+    }
+
+    .rx-kbd-tip {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 0.4rem);
+        transform: translateX(-50%) translateY(4px) scale(0.94);
+        padding: 0.2rem 0.5rem;
+        border-radius: 9999px;
+        background-color: var(--color-ink);
+        border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--color-ink));
+        color: #faf9f5;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        box-shadow: 0 6px 16px -4px rgba(18, 22, 27, 0.28);
+        transition:
+            opacity 140ms ease-out,
+            transform 160ms cubic-bezier(0.2, 0.9, 0.25, 1.2);
+        z-index: 20;
+    }
+
+    .rx-btn:focus-visible .rx-kbd-tip {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .rx-btn {
+            cursor: none;
+        }
+    }
+
+    @media (hover: hover) {
+        .rx-btn:hover {
+            color: var(--accent);
+            background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+        }
+
+        .rx-btn:hover .rx-pips {
+            opacity: 1;
+        }
+
+        .rx-btn:hover .rx-icon {
+            transform: translateY(-1.5px) scale(1.06);
+        }
+    }
+
+    .rx-btn:active .rx-icon {
+        transform: scale(0.9);
+    }
+
+    @keyframes rx-icon-pop {
+        0% {
+            transform: scale(0.88);
+        }
+        45% {
+            transform: scale(1.28) translateY(-2px);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @keyframes rx-icon-wiggle {
+        0%,
+        100% {
+            transform: rotate(0deg);
+        }
+        25% {
+            transform: rotate(-10deg) scale(1.05);
+        }
+        75% {
+            transform: rotate(10deg) scale(1.05);
+        }
+    }
+
+    @keyframes rx-shockwave {
+        0% {
+            opacity: 0.72;
+            transform: scale(0.75);
+        }
+        100% {
+            opacity: 0;
+            transform: scale(2.15);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .rx-btn,
+        .rx-icon,
+        .rx-pips,
+        .rx-pip,
+        .rx-kbd-tip,
+        .rx-btn.is-popping .rx-icon,
+        .rx-btn.is-maxed .rx-icon,
+        .rx-btn.is-bursting .rx-ring {
+            animation: none;
+            transition: none;
+        }
+    }
+
+    :global(.rx-pointer) {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 80;
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+        transition: opacity 130ms ease-out;
+    }
+
+    :global(.rx-pointer[data-visible="true"]) {
+        opacity: 1;
+    }
+
+    :global(.rx-pointer-inner) {
+        position: relative;
+        display: inline-flex;
+        align-items: flex-start;
+        transform: scale(0.78);
+        transform-origin: 4px 4px;
+        transition: transform 180ms cubic-bezier(0.2, 0.9, 0.25, 1.25);
+    }
+
+    :global(.rx-pointer[data-visible="true"] .rx-pointer-inner) {
+        transform: scale(1);
+    }
+
+    :global(.rx-pointer[data-pressed="true"] .rx-pointer-inner) {
+        transform: scale(0.86);
+    }
+
+    :global(.rx-pointer-icon) {
+        display: grid;
+        place-items: center;
+        width: 1.55rem;
+        height: 1.55rem;
+        transform: translate(-45%, -45%) rotate(-8deg);
+        color: var(--rx-accent, #12161b);
+        filter:
+            drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.96))
+            drop-shadow(0 2px 6px rgba(18, 22, 27, 0.24));
+    }
+
+    :global(.rx-pointer-icon svg) {
+        width: 1.35rem;
+        height: 1.35rem;
+        display: block;
+    }
+
+    :global(.rx-pointer-pill) {
+        margin-top: 0.45rem;
+        margin-left: -0.15rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+        background-color: #12161b;
+        border: 1px solid color-mix(in srgb, var(--rx-accent, #12161b) 65%, #12161b);
+        color: #faf9f5;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        box-shadow:
+            0 2px 6px rgba(18, 22, 27, 0.16),
+            0 10px 22px -6px rgba(18, 22, 27, 0.28);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :global(.rx-pointer),
+        :global(.rx-pointer-inner) {
+            transition: none;
+        }
+    }
+</style>

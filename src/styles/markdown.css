@@ -1,0 +1,575 @@
+/*
+  Long-form article styling, applied via a `.blog-prose` wrapper around
+  rendered markdown. Prose is set in the sans, not the site's mono: mono is the
+  voice of the chrome, and it flattens word shapes over a long read. It stays
+  for what's scanned rather than read — code and table data.
+*/
+.blog-prose {
+    font-family: var(--font-sans);
+    font-size: var(--text-prose);
+    line-height: var(--leading-relaxed);
+    color: var(--color-ink);
+    /* Even rag, no single-word last lines */
+    text-wrap: pretty;
+    /* Long URLs and identifiers break instead of escaping the column */
+    overflow-wrap: break-word;
+    /* The containing block for margin notes: the column, not the block that
+       holds the phrase. Measured from a paragraph, a note in a blockquote or a
+       table cell would start from that block's right edge and land in the
+       middle of the column. */
+    position: relative;
+}
+
+/* Vertical rhythm — space between all top-level blocks */
+.blog-prose > * + * {
+    margin-top: 1.5em;
+}
+
+/* Headings — sans bold, with extra space above */
+.blog-prose h2,
+.blog-prose h3,
+.blog-prose h4 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    /* Short lines — keep them from breaking one word onto line two */
+    text-wrap: balance;
+    /* Breathing room when jumped to via a table-of-contents anchor */
+    scroll-margin-top: 2rem;
+}
+.blog-prose h2 {
+    font-size: var(--text-xl);
+    margin-top: 2.5em;
+}
+.blog-prose h3 {
+    font-size: var(--text-lg);
+    margin-top: 2em;
+}
+.blog-prose h4 {
+    font-size: var(--text-md);
+    margin-top: 1.75em;
+}
+.blog-prose :is(h2, h3, h4) + * {
+    margin-top: 0.75em;
+}
+
+.blog-prose em {
+    font-style: italic;
+}
+
+/* Prose links rest underlined; on hover the marker wipes in over the line
+   (.marker-hover-flow in utilities.css). */
+.blog-prose a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+}
+
+/*
+  Margin annotations (src/plugins/marginAnnotations.mjs).
+
+  The marked phrase sits on a wash of ink — a highlighter, not a link. The
+  note is set in handwriting and lives outside the reading column, bracketed
+  and level with the phrase it belongs to. Under 82rem there is no margin to
+  write in, so the note drops under its own paragraph and the column never
+  scrolls sideways.
+*/
+.blog-prose .annotation-text {
+    /* A marker stroke, not a chip: the wash is a gradient laid at an angle, so
+       it reads as one pass of a pen rather than a rounded box around the
+       words. Cloned per line box, so a mark that wraps keeps the same density
+       on every line instead of fading across one tall block. */
+    background-image: linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--color-ink) 13%, transparent) 0%,
+        color-mix(in srgb, var(--color-ink) 7%, transparent) 38%,
+        color-mix(in srgb, var(--color-ink) 10%, transparent) 72%,
+        color-mix(in srgb, var(--color-ink) 14%, transparent) 100%
+    );
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 100% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    margin-inline: -0.22em;
+    padding-inline: 0.22em;
+    padding-block: 0.02em;
+    transition: background-size 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-prose .annotation-text[data-highlight-state="pending"] {
+    background-size: 0% 100%;
+    transition: none;
+}
+
+.blog-prose .annotation-text[data-has-note] {
+    cursor: pointer;
+}
+
+.blog-prose .annotation-note {
+    position: absolute;
+    /* From the column's right edge, not from the phrase: notes line up in one
+       column however early the mark falls in its line, and however narrow the
+       block that holds it (a blockquote, a table cell). */
+    inset-inline-start: calc(100% + 2.6rem);
+    /* The script drops this onto the phrase's own line; without it the note
+       levels with the top of the column, which still reads. */
+    inset-block-start: var(--note-top, 0px);
+    inline-size: 13rem;
+    font-family: var(--font-decorative);
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: var(--color-ink-muted);
+    text-align: start;
+    text-wrap: pretty;
+    rotate: -1.5deg;
+}
+
+/* A note with no phrase to hang beside keeps the same treatment: it goes to
+   the margin too, level with the line it was written at, because a note that
+   stays inline splits the sentence it annotates. The span it was authored in
+   is empty, and that empty span is what the script aligns to. */
+
+/* The bracket wraps the note and nothing else: one spine, one tick at each
+   end, the height of the lines it contains. Sizing it from the paragraph
+   instead was wrong twice over: a note pushed down by the one above it no
+   longer starts where the paragraph does, and a two-line note beside a
+   six-line paragraph drew a bracket that pointed at nothing. */
+.blog-prose .annotation-note::before {
+    content: "";
+    position: absolute;
+    /* A hair outside the text on both ends, the way a pen bracket is drawn. */
+    inset-block: -0.1em -0.15em;
+    inset-inline-start: -1.2rem;
+    inline-size: 0.5rem;
+    /* The spine sits on the note's side and the two arms point back at the
+       text, so the bracket reads as opening towards the passage it marks. */
+    border-inline-end: 1.5px solid currentColor;
+    border-block: 1.5px solid currentColor;
+    rotate: 0.4deg;
+    pointer-events: none;
+    clip-path: inset(0 0 0% 0);
+    transition:
+        clip-path 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease-out;
+}
+
+.blog-prose .annotation-note[data-note-prepared] {
+    cursor: pointer;
+}
+
+.blog-prose .annotation-note[data-note-state="pending"]::before {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transition: none;
+}
+
+.blog-prose .annotation-note .ann-ch {
+    opacity: 1;
+    transition: opacity 150ms ease-out var(--ch-delay, 0ms);
+}
+
+.blog-prose .annotation-note[data-note-state="pending"] .ann-ch {
+    opacity: 0;
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blog-prose .annotation-text,
+    .blog-prose .annotation-note::before,
+    .blog-prose .annotation-note .ann-ch {
+        transition: none !important;
+    }
+
+    .blog-prose .annotation-text[data-highlight-state="pending"] {
+        background-size: 100% 100%;
+    }
+
+    .blog-prose .annotation-note[data-note-state="pending"]::before {
+        clip-path: inset(0 0 0% 0);
+        opacity: 1;
+    }
+
+    .blog-prose .annotation-note[data-note-state="pending"] .ann-ch {
+        opacity: 1;
+    }
+}
+
+/* Narrow: the script moves each note out of its paragraph and drops it
+   underneath, so a note never splits the sentence it annotates.
+
+   94rem is not a taste value. The shell is 64rem centred, so the space right
+   of the reading column grows by 8px for every 16px of window; a note needs
+   13rem plus the 2.6rem gap plus a little air, and that only clears the window
+   edge at 1504px. Measured, not derived: at 1472px the note's rotated box ran
+   4px past the edge. Below the breakpoint a note nobody can read is worse than
+   a note under its paragraph. */
+@media (max-width: 93.99rem) {
+    .blog-prose .annotation-note {
+        position: relative;
+        /* The wide rule's offsets would nudge a relative box sideways. */
+        inset: auto;
+        display: block;
+        margin: 0.7rem 0 1.7rem;
+        padding-inline-start: 1.5rem;
+        inline-size: auto;
+        font-size: 1.1rem;
+        rotate: -0.75deg;
+    }
+
+    /* Two notes from one paragraph would otherwise each carry the full gap
+       above and below, and read as two separate asides. */
+    .blog-prose .annotation-note + .annotation-note {
+        margin-top: -0.9rem;
+    }
+
+    /* The bracket turns on its side: a shallow corner before the first line
+       instead of a spine beside every line. Same facing as the wide version,
+       spine right of the arm, so the two never disagree. */
+    .blog-prose .annotation-note::before {
+        inset-block: 0.15em 0.45em;
+        inset-inline-start: 0;
+        inline-size: 0.8rem;
+        border-inline: 0;
+        border-block: 0;
+        border-inline-start: 1.5px solid currentColor;
+        border-block-end: 1.5px solid currentColor;
+    }
+}
+
+
+/* Lists */
+.blog-prose ul,
+.blog-prose ol {
+    padding-left: 1.5em;
+}
+.blog-prose ul {
+    list-style: disc;
+}
+.blog-prose ol {
+    list-style: decimal;
+}
+.blog-prose li + li {
+    margin-top: 0.4em;
+}
+.blog-prose li::marker {
+    color: color-mix(in srgb, var(--color-ink) 40%, transparent);
+}
+
+/* Inline code */
+.blog-prose :not(pre) > code {
+    font-family: var(--font-mono);
+    background-color: var(--color-inset);
+    padding: 0.1em 0.35em;
+    border-radius: 0.25rem;
+    font-size: 0.9em;
+    /* Identifiers are unbreakable words — let them wrap rather than
+       push the column sideways */
+    overflow-wrap: anywhere;
+}
+
+/* Code blocks (Shiki sets its own background + colors) */
+.blog-prose pre {
+    font-family: var(--font-mono);
+    padding: 1rem 1.25rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+}
+
+.blog-prose .code-block {
+    position: relative;
+}
+
+.blog-prose .code-block > pre {
+    padding-right: 4.5rem;
+}
+
+.blog-prose .code-copy {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    line-height: 1;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.3rem;
+    color: rgba(225, 228, 232, 0.78);
+    background-color: rgba(36, 41, 46, 0.9);
+    border: 1px solid rgba(225, 228, 232, 0.18);
+    cursor: pointer;
+    transition:
+        color 150ms ease,
+        border-color 150ms ease,
+        opacity 150ms ease;
+}
+
+@media (hover: hover) {
+    .blog-prose .code-copy {
+        opacity: 0.58;
+    }
+
+    .blog-prose .code-block:hover .code-copy,
+    .blog-prose .code-copy:focus-visible,
+    .blog-prose .code-copy[data-copied="true"] {
+        opacity: 1;
+    }
+}
+
+.blog-prose .code-copy:hover,
+.blog-prose .code-copy[data-copied="true"] {
+    color: #f5f7f8;
+    border-color: rgba(225, 228, 232, 0.42);
+}
+
+.blog-prose .code-copy:focus-visible {
+    outline: 2px solid #e1e4e8;
+    outline-offset: 2px;
+}
+
+.blog-prose details {
+    border: 1px dotted color-mix(in srgb, var(--color-ink) 28%, transparent);
+    border-radius: 0.5rem;
+    padding: 0.85rem 1.15rem;
+}
+
+.blog-prose details > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
+    transition: color 150ms ease;
+}
+
+.blog-prose details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.blog-prose details > summary::before {
+    content: "›";
+    display: inline-block;
+    flex-shrink: 0;
+    transition: transform 150ms ease;
+}
+
+.blog-prose details > summary:hover,
+.blog-prose details[open] > summary {
+    color: var(--color-ink);
+}
+
+.blog-prose details[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+.blog-prose details > :not(summary) {
+    margin-top: 1rem;
+}
+
+.blog-prose details > :not(summary) + :not(summary) {
+    margin-top: 1.1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blog-prose .code-copy,
+    .blog-prose details > summary,
+    .blog-prose details > summary::before {
+        transition: none;
+    }
+}
+
+/* Inline SVG figures. Drawn rather than exported so they inherit the ink and
+   sit on whatever paper the section has — a flat PNG would carry its own
+   background into a tinted stock. Labels are mono, matching the chrome. */
+.blog-prose .figure-block {
+    margin-top: 2.5rem;
+    margin-bottom: 2.5rem;
+}
+/* Below the reading column a wide drawing scrolls instead of shrinking. Its
+   labels are 13px in the drawing's own units, so a diagram that squeezes into a
+   phone column ends up at 6px — unreadable rather than merely small. Same deal
+   as .table-container: the figure keeps its measure, the block scrolls. */
+.blog-prose .figure-scroll {
+    overflow-x: auto;
+}
+.blog-prose .figure-scroll > svg.figure {
+    min-width: 34rem;
+}
+.blog-prose svg.figure {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--color-ink);
+}
+/* Inside a figure the caption follows the svg directly, so it needs the gap
+   the image rule pulls back against rather than a negative margin. */
+.blog-prose .figure-block figcaption {
+    margin-top: 0.75rem;
+}
+.blog-prose svg.figure text {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: currentColor;
+}
+.blog-prose svg.figure text.dim {
+    fill: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+/* Images */
+.blog-prose img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* Blockquotes — also used as the standfirst line under a section heading.
+   Quoted copy is body copy, so it keeps full ink and the dotted rule stays
+   quiet. What marks it out is the short measure: the block stops well before
+   the column does, so it reads as set apart rather than indented. */
+.blog-prose blockquote {
+    border-left: 2px dotted
+        color-mix(in srgb, var(--color-ink) 30%, transparent);
+    padding-left: 1.25rem;
+    /* Body size, short measure: the narrower block is what marks it out, not
+       a size bump. (Sizing note: --text-md is not a step up from --text-prose
+       here — its clamp grows more slowly and crosses below at wide columns.) */
+    max-width: 42ch;
+}
+
+/* Rules */
+.blog-prose hr {
+    border: 0;
+    border-top: 1px dotted color-mix(in srgb, var(--color-ink) 30%, transparent);
+    margin-top: 2.5em;
+    margin-bottom: 2.5em;
+}
+
+/* Hairline rows, no boxes. Posts wrap wide tables in a .table-container so
+   they scroll instead of squeezing the reading column.
+
+   `table-layout: fixed` rather than auto: the article that has tables has six
+   of them stacked under one another, and auto sizes each from its own content,
+   so the columns stepped left and right down the page. Fixed makes every table
+   share one grid — and the widths below are that grid, tuned for the
+   name / description / place / flag shape those tables have. A table with a
+   different number of columns just splits the width evenly, which is fine. */
+.blog-prose .table-container {
+    overflow-x: auto;
+    /* Mono needs the room; below this the fixed columns start breaking words */
+    --table-min-width: 34rem;
+}
+.blog-prose .table-container table {
+    min-width: var(--table-min-width);
+}
+.blog-prose table {
+    /* Equal advance widths make columns line up down the page */
+    font-family: var(--font-mono);
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    /* Fixed, not the fluid --text-sm: mono at 15px runs ~10 characters wider
+       per column than the reading column can give it, and every cell wrapped. */
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    text-align: left;
+}
+.blog-prose thead th:nth-child(1) {
+    width: 22%;
+}
+.blog-prose thead th:nth-child(2) {
+    width: 35%;
+}
+.blog-prose thead th:nth-child(3) {
+    width: 29%;
+}
+.blog-prose :is(th, td) {
+    padding: 0.85em 1em 0.85em 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px dotted
+        color-mix(in srgb, var(--color-ink) 30%, transparent);
+    /* Fixed layout cannot widen for a long word, so let one break rather
+       than run under the next column. */
+    overflow-wrap: break-word;
+}
+.blog-prose :is(th, td):last-child {
+    padding-right: 0;
+}
+/* Column labels, not data: smaller, spaced out and set in caps so the eye
+   reads them as the header band and moves on. */
+.blog-prose th {
+    font-weight: 400;
+    font-size: var(--text-2xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-bottom: 0.6em;
+    color: var(--color-ink-muted);
+    /* Was 50% ink dimmed by the 0.5 opacity above — ~25% rendered. */
+    border-bottom-color: color-mix(in srgb, var(--color-ink) 25%, transparent);
+}
+.blog-prose tbody tr:last-child :is(th, td) {
+    border-bottom: 0;
+}
+
+/* Image captions */
+.blog-prose figcaption {
+    /* Pull up against the image's own bottom margin */
+    margin-top: -1.25rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+}
+
+/* Footnote markers. GFM wraps the reference in a <sup>; left alone it reads as
+   a stray digit stuck to the word. Mono and dimmed makes it a mark rather than
+   a character of the sentence — including inside a table cell, where several
+   of them sit next to a yes/no glyph. */
+.blog-prose sup:has(a[data-footnote-ref]) {
+    /* Not the UA's `smaller`, but not far under it either — inside a table
+       cell the marker is already sitting on 13px type. */
+    font-size: 0.8em;
+    line-height: 0;
+}
+.blog-prose a[data-footnote-ref] {
+    font-family: var(--font-mono);
+    text-decoration: none;
+    /* Vertical padding is hit area, not layout — the line box ignores it. */
+    padding: 0.4em 0.2em 0.4em 0.15em;
+    color: var(--color-ink-muted);
+}
+.blog-prose a[data-footnote-ref]:hover {
+    color: var(--color-ink);
+}
+
+/* Footnotes (GFM) — quieter, set off by a rule */
+.blog-prose .footnotes {
+    margin-top: 3em;
+    padding-top: 1.5em;
+    /* Was 30% ink dimmed by the 0.7 below — ~21% rendered. */
+    border-top: 1px dotted color-mix(in srgb, var(--color-ink) 20%, transparent);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+}
+.blog-prose .footnotes li {
+    /* Jumped to from the marker — don't land it against the viewport edge */
+    scroll-margin-top: 2rem;
+}
+.blog-prose .footnotes li + li {
+    margin-top: 0.75em;
+}
+/* The ↩ back to the sentence: an affordance, not part of the note. U+21A9 has
+   an emoji presentation, and the sans stack ends in the colour emoji fonts —
+   left alone it comes out as a blue glyph. Mono first, plus the explicit
+   text presentation for browsers that honour it. */
+.blog-prose a[data-footnote-backref] {
+    font-family: var(--font-mono);
+    font-variant-emoji: text;
+    text-decoration: none;
+    padding-left: 0.3em;
+}

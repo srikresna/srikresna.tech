@@ -1,0 +1,60 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<button
+    type="button"
+    class="sound-toggle cursor-pointer p-2 text-ink-muted transition-colors hover:text-ink"
+    data-sound-toggle
+    data-sound-state="on"
+    aria-label="Toggle sound effects"
+    aria-pressed="true"
+    title="Sound effects: on"
+>
+    <span class="icon-swap relative inline-flex size-[18px]">
+        <Icon
+            name="ph:speaker-high-bold"
+            size={18}
+            class="sound-on-icon"
+            aria-hidden="true"
+        />
+        <Icon
+            name="ph:speaker-slash-bold"
+            size={18}
+            class="sound-off-icon"
+            aria-hidden="true"
+        />
+    </span>
+</button>
+
+<style>
+    .icon-swap :global(svg) {
+        position: absolute;
+        inset: 0;
+        transition-property: opacity, scale, filter;
+        transition-duration: 300ms;
+        transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .sound-on-icon,
+    .sound-toggle[data-sound-state="off"] .sound-off-icon {
+        opacity: 1;
+        filter: blur(0px);
+        scale: 1;
+    }
+
+    .sound-off-icon,
+    .sound-toggle[data-sound-state="off"] .sound-on-icon {
+        opacity: 0;
+        filter: blur(4px);
+        scale: 0.25;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .icon-swap :global(svg) {
+            filter: none;
+            scale: 1;
+            transition-property: opacity;
+        }
+    }
+</style>

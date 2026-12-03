@@ -1,0 +1,52 @@
+/*
+  The entire palette: text, background, surface. Nothing else.
+
+  Cool graphite rather than warm greige: the paper is a drafting sheet with a
+  blue cast, and the ink is a near-black that does the same, so a page reads as
+  plotted rather than printed. Section tints stay low-chroma for the same
+  reason — they mark which room you are in, not what mood it is in.
+
+  `@theme static` for the reason spelled out in layout.css — all of these are
+  read via var() from scoped styles, which Tailwind's scanner can't see.
+
+  Literal hexes on purpose: Tailwind only constant-folds the pre-@supports
+  fallback for opacity modifiers from literal colours. src/data/palette.ts
+  carries the same two values for the places that need a string.
+*/
+@theme static {
+    --color-ink: #12161b; /* graphite, faintly blue */
+    --color-paper: #eef1f2; /* drafting sheet — the blank stock */
+    --color-surface: #f5f7f8; /* lifted cards — lighter than paper */
+    --color-inset: #d8dbdd; /* recessed wells — ink mixed into paper */
+    --color-ink-muted: #12161bb3;
+    /* Lines and dividers. Translucent ink, so they take on each page's tint. */
+    --color-rule: #12161b4d;
+}
+
+/*
+  Per-section paper. Layout.astro sets --paper, --surface and --inset inline on
+  <body> from utils/paper.ts; this maps them onto the tokens everything else reads.
+  The literals here are the answer for a <body> rendered without that layout,
+  not placeholders.
+
+  Two things that look like they could be simpler, and can't:
+
+  1. Both are set on <body>, not a wrapper div. A custom property's var()s are
+     substituted where the property is DECLARED, so anything derived from paper
+     must be declared wherever paper is overridden. <body> because that's where
+     the background is painted, and body's background propagates to the canvas.
+
+  2. Surface is a second inline value, not color-mix() from paper. Lightning
+     CSS constant-folds color-mix() eagerly and freezes (or wrecks) it at build
+     time — invisible in dev. The derivation happens in utils/paper.ts instead.
+
+  Cascade-safe without !important: a declaration *on* body beats a value
+  inherited into it from Tailwind's :root.
+*/
+@layer base {
+    body {
+        --color-paper: var(--paper, #eef1f2);
+        --color-surface: var(--surface, #f5f7f8);
+        --color-inset: var(--inset, #d8dbdd);
+    }
+}

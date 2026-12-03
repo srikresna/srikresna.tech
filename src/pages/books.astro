@@ -1,0 +1,90 @@
+---
+import SubpageLayout from "../layouts/SubpageLayout.astro";
+import ShelfRow from "../components/books/ShelfRow.astro";
+import { getShelfYears } from "../utils/books";
+
+const years = await getShelfYears();
+
+const total = years.reduce((sum, year) => sum + year.books.length, 0);
+const hasBlogNotes = years.some((year) =>
+    year.books.some((book) => Boolean(book.blogSlug)),
+);
+
+/*
+  Connecting an open book to its own line in the detail strip under the row.
+
+  This can't be an Astro scoped style: `.shelf-row` and `.shelf-detail` are
+  ShelfRow's, `details[open]` is BookSpine's, and a scoped selector gets its
+  own component's hash stamped on it — so the cross-component compound would
+  never match. Generated + `is:inline` is the house pattern for computed CSS
+  (see index.astro's hero panels).
+
+  Books and detail lines are emitted in the same order, so one rule per index
+  covers every row. Derived from the data so a bumper year can't outgrow it.
+
+  The line fades in behind the book — text arriving with the turn competes
+  with it — but hides immediately. `visibility` carries the delay because
+  opacity alone would leave the outgoing line catching the pointer.
+*/
+// An empty collection is a normal state while the shelf is being filled, and
+// Math.max() of nothing is -Infinity, which would emit a broken rule count.
+const maxBooks = years.length
+    ? Math.max(...years.map((year) => year.books.length))
+    : 0;
+
+const detailCss = `
+.shelf-detail > span {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .shelf-detail > span {
+        transition: opacity 160ms ease-out, visibility 0s 160ms;
+    }
+${Array.from(
+    { length: maxBooks },
+    (_, i) => `
+    .shelf-row:has(.shelf > li:nth-child(${i + 1}) details[open]) .shelf-detail > span:nth-child(${i + 1}) {
+        transition: opacity 220ms ease-out 380ms, visibility 0s 380ms;
+    }`,
+).join("")}
+}
+${Array.from(
+    { length: maxBooks },
+    (_, i) => `
+.shelf-row:has(.shelf > li:nth-child(${i + 1}) details[open]) .shelf-detail > span:nth-child(${i + 1}) {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}`,
+).join("")}`;
+---
+
+<SubpageLayout
+    title="Books"
+    description="Every book I finish, with covers, page counts and spine colours. Click a book to turn it around."
+>
+    {
+        years.length > 0 ? (
+            <>
+                <div class="flex flex-col gap-16">
+                    {years.map((year) => <ShelfRow year={year} />)}
+                </div>
+                <p class="mt-16 font-mono text-xs text-ink-muted">
+                    {total} {total === 1 ? "book" : "books"} on the shelf.
+                    {hasBlogNotes && " A pen nib on the spine means I wrote a post on it."}
+                </p>
+            </>
+        ) : (
+            <p class="max-w-prose font-mono text-sm text-ink-muted">
+                The shelf is empty for now. Books are added as Markdown files in{" "}
+                <code class="text-ink">src/content/books</code> — one file each,
+                with a cover, a page count and the date I finished it.
+            </p>
+        )
+    }
+</SubpageLayout>
+
+<style is:inline set:html={detailCss}></style>

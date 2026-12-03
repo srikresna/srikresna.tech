@@ -1,0 +1,110 @@
+---
+/**
+ * Year-grouped list of posts, newest year first. Used as the archive view on
+ * the blog index: every post, series and single piece together, in the order
+ * they were written. `labels` supplies the series name and position for the
+ * rows that belong to one, since a row cannot see its siblings.
+ */
+import type { CollectionEntry } from "astro:content";
+import BlogPostRow from "./BlogPostRow.astro";
+
+interface Props {
+    posts: CollectionEntry<"blog">[];
+    /** post id → its series name and 1-based position. */
+    labels?: Map<string, { name: string; part: number }>;
+}
+
+const { posts, labels } = Astro.props;
+
+const byYear = new Map<number, CollectionEntry<"blog">[]>();
+for (const post of posts) {
+    const year = post.data.date.getFullYear();
+    if (!byYear.has(year)) byYear.set(year, []);
+    byYear.get(year)!.push(post);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+
+<div class="flex flex-col gap-12">
+    {
+        years.map((year) => (
+            <section>
+                <h3 class="font-mono text-xs tracking-wide text-ink-muted">
+                    {year}
+                </h3>
+                <ul class="fade-list mt-2 divide-y divide-dotted divide-rule">
+                    {byYear.get(year)!.map((post) => (
+                        <li class="relative">
+                            <BlogPostRow
+                                post={post}
+                                showYear={false}
+                                series={labels?.get(post.id)?.name}
+                                part={labels?.get(post.id)?.part}
+                            />
+                            {post.data.featuredNote && (
+                                <span
+                                    class="row-annotation"
+                                    aria-label={`Recommended: ${post.data.featuredNote}`}
+                                >
+                                    {post.data.featuredNote}
+                                </span>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        ))
+    }
+</div>
+
+<style>
+    .row-annotation {
+        position: absolute;
+        inset-inline-start: calc(100% + 2.2rem);
+        inset-block-start: 50%;
+        translate: 0 -50%;
+        inline-size: 11.5rem;
+        font-family: var(--font-decorative);
+        font-size: 1.15rem;
+        line-height: 1.15;
+        color: var(--color-ink-muted);
+        text-wrap: pretty;
+        rotate: -1.5deg;
+        pointer-events: none;
+    }
+
+    .row-annotation::before {
+        content: "";
+        position: absolute;
+        inset-block: -0.1em -0.12em;
+        inset-inline-start: -1.1rem;
+        inline-size: 0.48rem;
+        border-inline-end: 1.5px solid currentColor;
+        border-block: 1.5px solid currentColor;
+        rotate: 0.4deg;
+    }
+
+    @media (max-width: 93.99rem) {
+        .row-annotation {
+            position: relative;
+            inset: auto;
+            translate: none;
+            display: block;
+            margin: -0.35rem 0 1rem 2rem;
+            padding-inline-start: 1.35rem;
+            inline-size: auto;
+            font-size: 1.05rem;
+            rotate: -0.75deg;
+        }
+
+        .row-annotation::before {
+            inset-block: 0.12em 0.42em;
+            inset-inline-start: 0;
+            inline-size: 0.75rem;
+            border-inline: 0;
+            border-block: 0;
+            border-inline-start: 1.5px solid currentColor;
+            border-block-end: 1.5px solid currentColor;
+        }
+    }
+</style>

@@ -1,0 +1,84 @@
+---
+import SubpageLayout from "../layouts/SubpageLayout.astro";
+import SeriesIndex from "../components/blog/SeriesIndex.astro";
+import BlogPostList from "../components/blog/BlogPostList.astro";
+import { site } from "../data/site";
+import { getBlogPosts, getSeries } from "../utils/blog";
+
+const posts = await getBlogPosts();
+const series = getSeries(posts);
+
+/*
+  Which series a post belongs to, and where it sits in it, for the one mixed
+  list below. The series pages carry the full order; this only labels the row.
+*/
+const seriesLabel = new Map<string, { name: string; part: number }>();
+for (const group of series) {
+    group.posts.forEach((post, index) =>
+        seriesLabel.set(post.id, { name: group.name, part: index + 1 }),
+    );
+}
+---
+
+<SubpageLayout
+    title="Blog"
+    description="Notes on what I'm learning: papers I read, methods I try, systems I build, and the things I got wrong. Some of it is a single piece; some of it grows into a series."
+    ogImage="/og/blog.png"
+    ogImageAlt={`Blog — ${site.name}`}
+>
+    {
+        posts.length === 0 ? (
+            <p class="max-w-prose font-mono text-sm text-ink-muted">
+                No posts yet. They are Markdown files in{" "}
+                <code class="text-ink">src/content/blog</code>.
+            </p>
+        ) : (
+            <>
+                {
+                    series.length > 0 && (
+                        <section aria-labelledby="series-heading">
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                <h2
+                                    id="series-heading"
+                                    class="font-mono text-sm font-bold"
+                                >
+                                    Series
+                                </h2>
+                                <p class="font-mono text-xs text-ink-muted">
+                                    {series.length} series, newest first
+                                </p>
+                            </div>
+                            <div class="mt-4">
+                                <SeriesIndex groups={series} />
+                            </div>
+                        </section>
+                    )
+                }
+
+                <section
+                    class:list={[
+                        "mt-16",
+                        series.length === 0 && "mt-0",
+                    ]}
+                    aria-labelledby="posts-heading"
+                >
+                    <h2
+                        id="posts-heading"
+                        class="font-mono text-sm font-bold"
+                    >
+                        All posts
+                    </h2>
+                    <p class="mt-1 font-mono text-xs text-ink-muted">
+                        Newest first, series and single pieces together.
+                    </p>
+                    <div class="mt-4">
+                        <BlogPostList
+                            posts={posts}
+                            labels={seriesLabel}
+                        />
+                    </div>
+                </section>
+            </>
+        )
+    }
+</SubpageLayout>

@@ -1,0 +1,12 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    // The base config sets target/module but no lib, so plain .ts files under
+    // src/scripts see no DOM types: `document` is `any`, and a generic call
+    // like querySelector<T> then fails. .astro files get the lib injected by
+    // the framework; standalone modules do not.
+    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}

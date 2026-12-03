@@ -1,0 +1,315 @@
+---
+import { Icon } from "astro-icon/components";
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/ui/SiteHeader.astro";
+import Footer from "../components/ui/Footer.astro";
+import MobileMenu from "../components/ui/MobileMenu.astro";
+import ToolNib from "../components/guestbook/ToolNib.astro";
+import { site } from "../data/site";
+import "../styles/guestbook.css";
+
+const TOOLS = [
+    { id: "pen", label: "Fine pen" },
+    { id: "marker", label: "Marker" },
+    { id: "brush", label: "Soft brush" },
+    { id: "eraser", label: "Eraser" },
+] as const;
+
+const SWATCHES = [
+    { hex: "#12161b", label: "Graphite ink" },
+    { hex: "#5c574f", label: "Warm sepia" },
+    { hex: "#b95046", label: "Terracotta" },
+    { hex: "#e0632c", label: "Burnt orange" },
+    { hex: "#c7923e", label: "Vintage ochre" },
+    { hex: "#5a7a56", label: "Sage moss" },
+    { hex: "#4c638c", label: "Slate indigo" },
+    { hex: "#74568c", label: "Muted plum" },
+];
+
+const SIZE_DOTS = [
+    { idx: 0, label: "Fine", px: 6 },
+    { idx: 1, label: "Medium", px: 10 },
+    { idx: 2, label: "Bold", px: 14 },
+    { idx: 3, label: "Chunky", px: 19 },
+];
+---
+
+<Layout
+    title={`Guestbook ${site.titleSuffix}`}
+    description="Draw a quick sketch, leave a short note, and pin a Polaroid card to the desk."
+    ogImage="/og/guestbook.png"
+    ogImageAlt={`Guestbook — ${site.name}`}
+>
+    <div class="flex min-h-dvh flex-col" data-guestbook-root>
+        <SiteHeader />
+
+        <main class="relative mx-auto w-full max-w-[90rem] flex-1 px-gutter pt-4 pb-28 md:pb-36">
+            <div class="gb-board" data-gb-board aria-label="Guestbook Polaroid desk"></div>
+        </main>
+
+        <div class="mx-auto w-full max-w-shell px-gutter pb-8">
+            <Footer class="mt-8" />
+            <MobileMenu />
+        </div>
+
+        <section class="gb-composer" data-gb-composer aria-label="Draw a guestbook card">
+            <div class="gb-toast font-mono text-2xs" data-gb-toast role="status" aria-live="polite"></div>
+
+            <div class="gb-canvas-wrap" data-gb-canvas-wrap>
+                <canvas class="gb-canvas" data-gb-canvas aria-label="Drawing canvas"></canvas>
+                <div class="gb-canvas-grid" aria-hidden="true"></div>
+                <div class="gb-flash" data-gb-flash aria-hidden="true"></div>
+                <span class="gb-canvas-hint font-decorative" data-gb-canvas-hint aria-hidden="true">
+                    doodle anything here…
+                </span>
+
+                <div class="gb-cursor" data-gb-cursor data-tool="pen" data-visible="false" aria-hidden="true">
+                    <span class="gb-cursor-cross"></span>
+                </div>
+
+                <div
+                    class="gb-tool-pill"
+                    data-gb-pill
+                    data-minimized="false"
+                    data-view="tools"
+                    role="toolbar"
+                    aria-label="Drawing tools"
+                >
+                    <div class="gb-pill-row" data-gb-pill-view="tools">
+                        <button
+                            type="button"
+                            class="gb-pill-btn"
+                            data-gb-undo
+                            title="Undo (Ctrl+Z)"
+                            aria-label="Undo"
+                            disabled
+                        >
+                            <Icon name="ph:arrow-u-up-left-bold" size={15} aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            class="gb-pill-btn"
+                            data-gb-redo
+                            title="Redo (Ctrl+Shift+Z)"
+                            aria-label="Redo"
+                            disabled
+                        >
+                            <Icon name="ph:arrow-u-up-right-bold" size={15} aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            class="gb-pill-btn"
+                            data-gb-clear
+                            title="Clear canvas"
+                            aria-label="Clear canvas"
+                            disabled
+                        >
+                            <Icon name="ph:trash-bold" size={15} aria-hidden="true" />
+                        </button>
+
+                        <span class="gb-pill-sep" aria-hidden="true"></span>
+
+                        <div class="gb-nibs" role="group" aria-label="Brush type">
+                            {
+                                TOOLS.map((tool, index) => (
+                                    <button
+                                        type="button"
+                                        class="gb-nib-btn"
+                                        data-gb-tool={tool.id}
+                                        data-active={index === 0 ? "true" : undefined}
+                                        aria-pressed={index === 0 ? "true" : "false"}
+                                        title={tool.label}
+                                        aria-label={tool.label}
+                                    >
+                                        <ToolNib tool={tool.id} />
+                                    </button>
+                                ))
+                            }
+                        </div>
+
+                        <span class="gb-pill-sep" aria-hidden="true"></span>
+
+                        <button
+                            type="button"
+                            class="gb-pill-btn"
+                            data-gb-open-size
+                            title="Brush size"
+                            aria-label="Brush size"
+                        >
+                            <span class="gb-size-dot" data-gb-size-dot></span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="gb-color-ring-btn"
+                            data-gb-open-colors
+                            title="Ink color"
+                            aria-label="Ink color"
+                        >
+                            <span class="gb-color-core" data-gb-color-core></span>
+                        </button>
+
+                        <span class="gb-pill-sep" aria-hidden="true"></span>
+
+                        <button
+                            type="button"
+                            class="gb-pill-btn"
+                            data-gb-minimize
+                            title="Minimize toolbar"
+                            aria-label="Minimize toolbar"
+                        >
+                            <Icon name="ph:arrows-in-simple-bold" size={14} aria-hidden="true" />
+                        </button>
+                    </div>
+
+                    <div class="gb-pill-row" data-gb-pill-view="colors" hidden>
+                        <button
+                            type="button"
+                            class="gb-pill-btn"
+                            data-gb-pill-back
+                            title="Back to tools"
+                            aria-label="Back to tools"
+                        >
+                            <Icon name="ph:caret-left-bold" size={15} aria-hidden="true" />
+                        </button>
+                        <span class="gb-pill-sep" aria-hidden="true"></span>
+                        <div class="gb-swatch-strip" role="group" aria-label="Ink palette">
+                            {
+                                SWATCHES.map((swatch, index) => (
+                                    <button
+                                        type="button"
+                                        class="gb-swatch-sq"
+                                        data-gb-swatch={swatch.hex}
+                                        data-active={index === 0 ? "true" : "false"}
+                                        aria-pressed={index === 0 ? "true" : "false"}
+                                        aria-label={swatch.label}
+                                        title={swatch.label}
+                                        style={`--swatch: ${swatch.hex}`}
+                                    >
+                                        <Icon
+                                            name="ph:check-bold"
+                                            size={13}
+                                            class="gb-swatch-check"
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                ))
+                            }
+                            <label class="gb-custom-sq" title="Custom color" aria-label="Custom color">
+                                <input type="color" value="#12161b" data-gb-color-input class="sr-only" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="gb-pill-row" data-gb-pill-view="size" hidden>
+                        <button
+                            type="button"
+                            class="gb-pill-btn"
+                            data-gb-pill-back
+                            title="Back to tools"
+                            aria-label="Back to tools"
+                        >
+                            <Icon name="ph:caret-left-bold" size={15} aria-hidden="true" />
+                        </button>
+                        <span class="gb-pill-sep" aria-hidden="true"></span>
+                        <div class="gb-size-strip" role="group" aria-label="Choose brush size">
+                            {
+                                SIZE_DOTS.map((item) => (
+                                    <button
+                                        type="button"
+                                        class="gb-size-choice"
+                                        data-gb-size-choice={item.idx}
+                                        data-active={item.idx === 1 ? "true" : "false"}
+                                        aria-pressed={item.idx === 1 ? "true" : "false"}
+                                        aria-label={item.label}
+                                        title={item.label}
+                                    >
+                                        <span
+                                            class="gb-size-choice-dot"
+                                            style={`width:${item.px}px;height:${item.px}px`}
+                                        />
+                                    </button>
+                                ))
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="gb-mini-btn"
+                    data-gb-mini-btn
+                    data-visible="false"
+                    tabindex="-1"
+                    title="Expand drawing tools"
+                    aria-label="Expand drawing tools"
+                >
+                    {
+                        TOOLS.map((tool, index) => (
+                            <ToolNib
+                                tool={tool.id}
+                                width={22}
+                                height={34}
+                                miniIcon
+                                hidden={index !== 0}
+                            />
+                        ))
+                    }
+                </button>
+            </div>
+
+            <form class="gb-form" data-gb-form novalidate>
+                <input
+                    type="text"
+                    name="website"
+                    data-gb-website
+                    class="sr-only"
+                    tabindex="-1"
+                    autocomplete="off"
+                    aria-hidden="true"
+                />
+                <input
+                    type="text"
+                    name="caption"
+                    data-gb-caption
+                    maxlength="120"
+                    required
+                    placeholder="who dropped by? say hi or leave a tiny note…"
+                    autocomplete="off"
+                    aria-label="Who dropped by and your message"
+                    class="gb-input"
+                />
+                <button
+                    type="submit"
+                    class="gb-submit-btn"
+                    data-gb-submit
+                    data-hover-sound="cta"
+                >
+                    snap &amp; pin
+                </button>
+            </form>
+        </section>
+
+        <dialog class="gb-dialog" data-gb-dialog aria-label="Guestbook card preview">
+            <div class="gb-dialog-card">
+                <button
+                    type="button"
+                    class="gb-dialog-close"
+                    data-gb-dialog-close
+                    aria-label="Close card preview"
+                >
+                    <Icon name="ph:x-bold" size={16} aria-hidden="true" />
+                </button>
+                <div class="gb-dialog-frame">
+                    <img data-gb-dialog-img alt="" />
+                </div>
+                <div class="gb-dialog-chin">
+                    <p class="gb-dialog-message" data-gb-dialog-message></p>
+                    <p class="gb-dialog-meta" data-gb-dialog-meta></p>
+                </div>
+            </div>
+        </dialog>
+    </div>
+</Layout>
+
+<script src="../scripts/guestbook.ts"></script>

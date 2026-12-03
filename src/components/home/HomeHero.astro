@@ -1,0 +1,199 @@
+---
+import { Icon } from "astro-icon/components";
+import Mark from "../Mark.astro";
+import {
+    formatRelativeUnix,
+    getBuildTimeMusicSnapshot,
+} from "../../utils/listenbrainz";
+
+const initialMusic = await getBuildTimeMusicSnapshot();
+const initialTrack = initialMusic?.nowPlaying ?? null;
+const initialState = initialTrack
+    ? initialTrack.nowPlaying
+        ? "Now playing"
+        : "Last played"
+    : "Listening";
+const initialLabel = initialTrack
+    ? `${initialTrack.name} — ${initialTrack.artist}`
+    : "Open listening log";
+const initialTime = initialTrack
+    ? initialTrack.nowPlaying
+        ? "live"
+        : formatRelativeUnix(initialTrack.uts)
+    : "";
+---
+
+<section
+    aria-labelledby="home-title"
+    class="mt-20 grid gap-8 md:mt-24 md:grid-cols-12 md:items-end"
+>
+    <div class="min-w-0 md:col-span-full">
+        <Mark class="h-20 w-20" decorative />
+    </div>
+    <div class="min-w-0 md:col-span-7">
+        <h1 id="home-title" class="text-balance text-3xl font-bold">
+            Sri&nbsp;Kresna Maha&nbsp;Dewa{" "}—{" "}a{" "}
+            <a
+                href="/work"
+                class="marker whitespace-nowrap"
+                data-hover-sound="swipe"
+            >data&nbsp;scientist</a>{" "}
+            and AI engineer who ships the whole stack.
+        </h1>
+    </div>
+    <div class="min-w-0 md:col-span-5 md:pb-1">
+        <p class="max-w-reading font-mono text-base text-pretty">
+            This website is my own little space on the internet — a place to keep the
+            work, the things I'm reading, and the notes I'd otherwise lose. No feed, no
+            algorithm, nothing asking to be liked.
+        </p>
+
+        <div class="listening-bar">
+            <a
+                href="/music"
+                class="listening-link"
+                data-music-bar
+                data-ready={initialTrack ? "true" : "false"}
+            >
+                <span class="listening-main">
+                    <span
+                        class="listening-dot"
+                        data-music-dot
+                        data-live={initialTrack?.nowPlaying ? "true" : "false"}
+                        aria-hidden="true"
+                    ></span>
+                    <span class="listening-state" data-music-state>
+                        {initialState}
+                    </span>
+                    <span class="listening-sep" aria-hidden="true">·</span>
+                    <span
+                        class="listening-track marker-hover"
+                        data-music-track
+                    >
+                        {initialLabel}
+                    </span>
+                </span>
+                <span class="listening-right">
+                    <span class="listening-time" data-music-time>
+                        {initialTime}
+                    </span>
+                    <Icon
+                        name="ph:arrow-right-bold"
+                        size={12}
+                        aria-hidden="true"
+                        class="listening-arrow"
+                    />
+                </span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<script src="../../scripts/musicBar.ts"></script>
+
+<style>
+    .listening-bar {
+        max-inline-size: var(--container-reading);
+        margin-block-start: 1.25rem;
+        padding-block-start: 0.75rem;
+        border-block-start: 1px dotted var(--color-rule);
+        font: 0.8125rem/1.5 var(--font-mono);
+    }
+
+    .listening-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        color: var(--color-ink-muted);
+        transition: color 150ms ease-out;
+    }
+
+    .listening-main {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .listening-dot {
+        width: 0.4375rem;
+        height: 0.4375rem;
+        border-radius: 9999px;
+        flex-shrink: 0;
+        border: 1.5px solid var(--color-rule);
+        background: transparent;
+    }
+
+    .listening-dot[data-live="true"] {
+        border-color: var(--color-ink);
+        background: var(--color-ink);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .listening-dot[data-live="true"] {
+            animation: listening-pulse 2.2s ease-out infinite;
+        }
+    }
+
+    @keyframes listening-pulse {
+        0% {
+            box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ink) 38%, transparent);
+        }
+        70% {
+            box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-ink) 0%, transparent);
+        }
+        100% {
+            box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ink) 0%, transparent);
+        }
+    }
+
+    .listening-state {
+        flex-shrink: 0;
+        color: var(--color-ink-muted);
+    }
+
+    .listening-sep {
+        flex-shrink: 0;
+        opacity: 0.5;
+    }
+
+    .listening-track {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--color-ink);
+    }
+
+    .listening-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-shrink: 0;
+    }
+
+    .listening-time {
+        font-variant-numeric: tabular-nums;
+        color: var(--color-ink-muted);
+    }
+
+    .listening-arrow {
+        opacity: 0.55;
+        transition:
+            transform 150ms ease-out,
+            opacity 150ms ease-out;
+    }
+
+    @media (hover: hover) {
+        .listening-link:hover {
+            color: var(--color-ink);
+        }
+
+        .listening-link:hover .listening-arrow {
+            opacity: 1;
+            transform: translateX(2px);
+        }
+    }
+</style>

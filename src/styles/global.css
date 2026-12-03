@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "./theme/typography.css";
+@import "./theme/colors.css";
+@import "./theme/transitions.css";
+@import "./theme/shadows.css";
+@import "./theme/layout.css";
+@import "./utilities/utilities.css";
+
+@layer base {
+    html {
+        /* No rubber-band bounce when scrolling past the top or bottom */
+        overscroll-behavior: none;
+        /* Clears the sticky bar when a heading is jumped to from a rail or a
+           footnote link. Keep in step with the bar's own height. */
+        scroll-padding-top: 5rem;
+    }
+
+    html,
+    body {
+        overflow-x: clip;
+    }
+
+    body {
+        background-color: var(--color-paper);
+        /* The drafting sheet: a dot grid at 6% ink, so the page reads as
+           plotted paper rather than a flat fill. An image, not a filter, so it
+           costs one paint. Cards and wells sit on their own surface and keep
+           the grid out of them. */
+        background-image: radial-gradient(
+            color-mix(in srgb, var(--color-ink) 6%, transparent) 0.7px,
+            transparent 0.8px
+        );
+        background-size: 22px 22px;
+        color: var(--color-ink);
+        /* macOS renders both faces heavier than they're drawn — most visibly
+           on the bold headings. Once, at the root. */
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    *,
+    ::before,
+    ::after {
+        outline-color: var(--color-ink);
+    }
+}
+
+@media (prefers-contrast: more) {
+    body {
+        background-image: none;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    opacity: 1;
+}

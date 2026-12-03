@@ -1,0 +1,4 @@
+@theme static {
+    /* One elevation language, named by role: things that float above the page. */
+    --shadow-floating: 0 0.75rem 1.5rem color-mix(in oklch, var(--color-ink) 14%, transparent);
+}

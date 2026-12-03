@@ -1,0 +1,135 @@
+---
+/**
+ * The series strip: where this post sits in its series, and what comes next.
+ *
+ * Rendered only when the post declares a `series`. The list is ordered by
+ * `seriesOrder`, and the current post is marked rather than linked, so the
+ * reader can see both the path and their place on it without opening anything.
+ *
+ * A post with no sibling yet still gets the strip: the series name and "part 1
+ * of 1" is the honest state while the rest is being written, and it keeps the
+ * page from silently changing shape when part 3 lands.
+ *
+ * A long series would otherwise push the article down by a screen: past
+ * `COLLAPSE_AFTER` parts the list folds behind a summary, and the strip keeps
+ * only where you are and the two steps around it. No JS — a <details>.
+ */
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    post: CollectionEntry<"blog">;
+    /** Every post in the same series, already sorted. */
+    siblings: CollectionEntry<"blog">[];
+}
+
+const { post, siblings } = Astro.props;
+
+const index = siblings.findIndex((entry) => entry.id === post.id);
+const position = index === -1 ? 1 : index + 1;
+const previous = index > 0 ? siblings[index - 1] : null;
+const next = index >= 0 ? siblings[index + 1] ?? null : null;
+const COLLAPSE_AFTER = 6;
+const collapsed = siblings.length > COLLAPSE_AFTER;
+---
+
+<aside
+    class="mt-16 rounded-lg border border-dotted border-ink/25 px-6 py-5"
+    aria-labelledby="series-heading"
+>
+    <p
+        id="series-heading"
+        class="font-mono text-xs tracking-wide text-ink-muted"
+    >
+        Series · part {position} of {siblings.length}
+    </p>
+    <p class="mt-2 text-base font-bold">{post.data.series}</p>
+
+    {
+        collapsed ? (
+            <details class="group mt-4">
+                <summary class="cursor-pointer list-none font-mono text-xs text-ink-muted underline-offset-4 hover:text-ink hover:underline [&::-webkit-details-marker]:hidden">
+                    <span class="group-open:hidden">
+                        All {siblings.length} parts
+                    </span>
+                    <span class="hidden group-open:inline">Hide the list</span>
+                </summary>
+                <ol class="mt-4 flex flex-col gap-2 font-sans text-sm">
+                    {siblings.map((entry, i) => (
+                        <li class="flex gap-3">
+                            <span
+                                class="w-4 shrink-0 font-mono text-xs text-ink-muted"
+                                aria-hidden="true"
+                            >
+                                {i + 1}
+                            </span>
+                            {entry.id === post.id ? (
+                                <span aria-current="page" class="font-bold">
+                                    {entry.data.title}
+                                </span>
+                            ) : (
+                                <a
+                                    href={`/blog/${entry.id}`}
+                                    class="underline-offset-4 hover:underline"
+                                >
+                                    {entry.data.title}
+                                </a>
+                            )}
+                        </li>
+                    ))}
+                </ol>
+            </details>
+        ) : (
+            <ol class="mt-4 flex flex-col gap-2 font-sans text-sm">
+                {siblings.map((entry, i) => (
+                    <li class="flex gap-3">
+                        <span
+                            class="w-4 shrink-0 font-mono text-xs text-ink-muted"
+                            aria-hidden="true"
+                        >
+                            {i + 1}
+                        </span>
+                        {entry.id === post.id ? (
+                            <span aria-current="page" class="font-bold">
+                                {entry.data.title}
+                            </span>
+                        ) : (
+                            <a
+                                href={`/blog/${entry.id}`}
+                                class="underline-offset-4 hover:underline"
+                            >
+                                {entry.data.title}
+                            </a>
+                        )}
+                    </li>
+                ))}
+            </ol>
+        )
+    }
+
+    {
+        (previous || next) && (
+            <div class="mt-5 flex flex-wrap justify-between gap-3 border-t border-dotted border-ink/20 pt-4 font-mono text-xs">
+                {previous ? (
+                    <a
+                        href={`/blog/${previous.id}`}
+                        class="underline-offset-4 hover:underline"
+                    >
+                        ← Previous
+                    </a>
+                ) : (
+                    <span />
+                )}
+                {next ? (
+                    <a
+                        href={`/blog/${next.id}`}
+                        class="underline-offset-4 hover:underline"
+                    >
+                        Next →
+                    </a>
+                ) : (
+                    <span />
+                )}
+            </div>
+        )
+    }
+</aside>

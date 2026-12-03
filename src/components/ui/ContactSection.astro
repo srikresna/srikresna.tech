@@ -1,0 +1,72 @@
+---
+/** Email is the primary action; social links form the address book. */
+import { contactChannels as channels, contactLinks } from "../../data/links";
+import { Icon } from "astro-icon/components";
+
+const socialChannels = channels.filter(
+    (channel) => channel !== contactLinks.email,
+);
+const leavesSite = (href: string) =>
+    href.startsWith("http") || href.startsWith("mailto:");
+const externalAttrs = (href: string, me?: boolean) =>
+    href.startsWith("http")
+        ? {
+              target: "_blank",
+              rel: me ? "me noopener noreferrer" : "noopener noreferrer",
+          }
+        : {};
+
+const actionClass = "grid min-h-25 content-center gap-1.5 rounded-xl border border-inset bg-transparent p-4 font-bold";
+const detailClass = "font-mono text-[0.8125rem] leading-normal font-normal text-ink-muted";
+
+---
+
+<section
+    class="@container grid gap-4 min-[54rem]:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] min-[54rem]:grid-rows-[auto_auto] min-[54rem]:items-stretch min-[54rem]:gap-x-6"
+    aria-labelledby="contact-title"
+>
+    <h2 class="text-[0.875rem] leading-5 font-bold min-[54rem]:col-span-full" id="contact-title">Contact</h2>
+
+    <div
+        class="grid min-[54rem]:col-start-1 min-[54rem]:row-start-2 min-[54rem]:self-stretch @max-[34rem]:grid-cols-1"
+        aria-label="Primary contact actions"
+    >
+        <a
+            href={contactLinks.email.href}
+            class={actionClass}
+            data-hover-sound="cta"
+        >
+            <span class="marker-hover w-fit">Email me</span>
+            <span class={detailClass}>{contactLinks.email.handle} ↗</span>
+        </a>
+    </div>
+
+    <ul
+        class="fade-list grid border-t border-dotted border-rule min-[54rem]:col-start-2 min-[54rem]:row-start-2 min-[54rem]:flex min-[54rem]:flex-col min-[54rem]:self-stretch"
+        aria-label="Elsewhere"
+    >
+        {socialChannels.map((channel) => (
+            <li class="min-[54rem]:flex min-[54rem]:flex-1">
+                <a
+                    href={channel.href}
+                    {...externalAttrs(channel.href, channel.me)}
+                    class="group grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-4 border-b border-dotted border-rule py-3.5 font-mono text-[0.875rem] leading-normal min-[54rem]:flex-1 @max-[34rem]:grid-cols-[1.25rem_minmax(0,1fr)]"
+                >
+                    <Icon
+                        name={channel.icon}
+                        size={20}
+                        aria-hidden="true"
+                        class="opacity-60 transition-opacity group-hover:opacity-100"
+                    />
+                    <span>{channel.label}</span>
+                    <small class="text-ink-muted @max-[34rem]:col-start-2">
+                        {channel.handle}
+                        {leavesSite(channel.href) && " ↗"}
+                    </small>
+                </a>
+            </li>
+        ))}
+    </ul>
+</section>
+
+

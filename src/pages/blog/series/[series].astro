@@ -1,0 +1,84 @@
+---
+/**
+ * One series, in reading order. This is the page a series row points at, and
+ * the page a reader arrives on from a search hit on part 3: it shows every
+ * part, so nobody starts in the middle by accident.
+ *
+ * The shared hero is off. It is sized for a page title like "Blog" and a series
+ * name is a sentence, so a long one would set at display size and wrap to six
+ * lines. The heading here is the same size the articles use for theirs.
+ */
+import { site } from "../../../data/site";
+import SubpageLayout from "../../../layouts/SubpageLayout.astro";
+import BlogPostRow from "../../../components/blog/BlogPostRow.astro";
+import { getBlogPosts, getSeries } from "../../../utils/blog";
+
+export async function getStaticPaths() {
+    const series = getSeries(await getBlogPosts());
+    return series.map((group) => ({
+        params: { series: group.slug },
+        props: { group },
+    }));
+}
+
+const { group } = Astro.props;
+
+const count = group.posts.length;
+const parts = count === 1 ? "one part" : `${count} parts`;
+const description = `A series in ${parts}, read in order. Starts with ${group.posts[0].data.title}.`;
+
+const SERIES_INTRO: Record<string, string> = {
+    "how-javascript-and-typescript-actually-work":
+        "Six pieces tracing JavaScript and TypeScript from syntax bugs down to V8 tiers, libuv, browser frames, and the benchmarks that test them. Already solid on closures and this? Start at Part 2. Mostly curious why a benchmark lied to you? Jump straight to Part 6.",
+};
+const intro = SERIES_INTRO[group.slug];
+---
+
+<SubpageLayout
+    title={group.name}
+    description={description}
+    documentTitle={`${group.name} — Blog ${site.titleSuffix}`}
+    ogImage={`/og/blog/series/${group.slug}.png`}
+    ogImageAlt={`${group.name} — blog series on ${site.wordmark}`}
+    hideHero
+>
+    <div class="max-w-reading">
+        <p class="font-mono text-xs text-ink-muted">
+            <a
+                href="/blog"
+                class="underline-offset-4 hover:underline"
+            >
+                ← All posts
+            </a>
+        </p>
+        <h1 class="mt-4 text-balance text-2xl font-bold">{group.name}</h1>
+        <p class="mt-3 font-mono text-sm text-ink-muted">
+            {count} {count === 1 ? "part" : "parts"} · read in order
+        </p>
+        {
+            intro && (
+                <p class="mt-5 font-sans text-base leading-relaxed text-ink/85">
+                    {intro}
+                </p>
+            )
+        }
+    </div>
+
+    <ol class="mt-10 flex max-w-reading flex-col divide-y divide-dotted divide-rule">
+        {
+            group.posts.map((post, i) => (
+                <li class="flex items-baseline gap-3">
+                    <span
+                        class="w-4 shrink-0 font-mono text-xs text-ink-muted"
+                        aria-hidden="true"
+                    >
+                        {i + 1}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <BlogPostRow post={post} showYear={false} />
+                    </div>
+                </li>
+            ))
+        }
+    </ol>
+</SubpageLayout>

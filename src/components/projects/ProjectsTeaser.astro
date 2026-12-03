@@ -1,0 +1,20 @@
+---
+import TeaserSection from "../TeaserSection.astro";
+import ProjectList from "./ProjectList.astro";
+import { getFeaturedProjects } from "../../utils/projects";
+
+const projects = await getFeaturedProjects();
+const link = { href: "/projects", text: "All Projects" };
+---
+
+{
+    /* A heading over an empty grid is worse than no section: the homepage
+       simply doesn't offer projects until there are some. */
+}
+{
+    projects.length > 0 && (
+        <TeaserSection title="Side Projects" link={link}>
+            <ProjectList projects={projects} alignDescriptions={false} />
+        </TeaserSection>
+    )
+}

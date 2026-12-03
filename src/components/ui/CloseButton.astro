@@ -1,0 +1,34 @@
+---
+/**
+ * The X on a detail page (projects). It steps back through history, so the
+ * page the visitor came from returns with its scroll position intact;
+ * `href` is the fallback for a direct visit or an arrival from another site.
+ * See `scripts/closeReturn.ts` for how that gets decided.
+ */
+import { Icon } from "astro-icon/components";
+import Button from "./Button.astro";
+
+interface Props {
+    href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<Button
+    href={href}
+    label="Close"
+    iconOnly
+    size="lg"
+    variant="ghost"
+    class="fixed top-4 right-4 z-50 no-underline"
+    data-close-return
+>
+    <Icon name="ph:x-bold" size={24} />
+</Button>
+
+<script>
+    import { initCloseReturn } from "../../scripts/closeReturn";
+
+    initCloseReturn();
+</script>

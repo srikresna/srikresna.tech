@@ -1,0 +1,113 @@
+---
+export interface Props {
+    position?: "top" | "bottom";
+    fixed?: boolean;
+    height?: string;
+    wash?: boolean;
+    fadeAtEnd?: boolean;
+    class?: string;
+}
+
+const {
+    position = "bottom",
+    fixed = false,
+    height = "5rem",
+    wash = true,
+    fadeAtEnd = false,
+    class: className = "",
+} = Astro.props;
+
+const LAYERS = [
+    { blur: 1, reach: 38, fade: 100 },
+    { blur: 2.5, reach: 28, fade: 82 },
+    { blur: 6, reach: 19, fade: 64 },
+    { blur: 12, reach: 11, fade: 46 },
+    { blur: 22, reach: 5, fade: 30 },
+];
+---
+
+<div
+    class:list={[
+        "progressive-blur",
+        fixed ? "is-fixed" : "is-absolute",
+        position === "top" ? "is-top" : "is-bottom",
+        className,
+    ]}
+    style={`--blur-h: ${height};`}
+    data-progressive-blur-fade={fadeAtEnd ? "" : undefined}
+    data-hidden="false"
+    aria-hidden="true"
+>
+    {
+        LAYERS.map((layer) => (
+            <span
+                class="blur-layer"
+                style={`--blur: ${layer.blur}px; --reach: ${layer.reach}%; --fade: ${layer.fade}%;`}
+            />
+        ))
+    }
+    {wash && <span class="blur-wash" />}
+</div>
+
+{fadeAtEnd && <script src="../../scripts/progressiveBlur.ts"></script>}
+
+<style>
+    .progressive-blur {
+        inset-inline: 0;
+        block-size: var(--blur-h, 5rem);
+        pointer-events: none;
+        z-index: 30;
+        transition: opacity 240ms ease-out;
+    }
+
+    .progressive-blur.is-fixed {
+        position: fixed;
+    }
+
+    .progressive-blur.is-absolute {
+        position: absolute;
+    }
+
+    .progressive-blur.is-top {
+        inset-block-start: 0;
+        --dir: to bottom;
+    }
+
+    .progressive-blur.is-bottom {
+        inset-block-end: 0;
+        --dir: to top;
+    }
+
+    .progressive-blur[data-hidden="true"] {
+        opacity: 0;
+    }
+
+    .blur-layer {
+        position: absolute;
+        inset: 0;
+        backdrop-filter: blur(var(--blur));
+        mask-image: linear-gradient(
+            var(--dir),
+            #000 0%,
+            #000 var(--reach),
+            transparent var(--fade)
+        );
+    }
+
+    .blur-wash {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(
+            var(--dir),
+            color-mix(in srgb, var(--color-paper) 58%, transparent) 0%,
+            color-mix(in srgb, var(--color-paper) 22%, transparent) 52%,
+            transparent 100%
+        );
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .progressive-blur {
+            transition: none;
+        }
+    }
+</style>

@@ -1,0 +1,108 @@
+---
+/**
+ * Shared shell for every subpage: top bar, title/description hero, the slotted
+ * body, contact links. The container is wide on purpose — it's sized for lists
+ * and grids. Long-form content uses ArticleLayout, which wraps this one and
+ * adds the reading column.
+ */
+import { site } from "../data/site";
+import Layout from "./Layout.astro";
+import SiteHeader from "../components/ui/SiteHeader.astro";
+import Footer from "../components/ui/Footer.astro";
+import MobileMenu from "../components/ui/MobileMenu.astro";
+
+interface Props {
+    title: string;
+    description?: string;
+    /** Override the <title> tag; defaults to "<title> — <site name>". */
+    documentTitle?: string;
+    /** This page's own link preview card. See Layout.astro. */
+    ogImage?: string;
+    ogImageAlt?: string;
+    ogType?: "website" | "article";
+    /** Drop the title/description hero; the page body starts right below the top bar. */
+    hideHero?: boolean;
+    /** Keep the page out of search results. */
+    noindex?: boolean;
+    /** JSON-LD structured data for search engines. */
+    structuredData?: unknown;
+}
+
+const {
+    title,
+    description,
+    documentTitle,
+    ogImage,
+    ogImageAlt,
+    ogType,
+    hideHero = false,
+    noindex = false,
+    structuredData,
+} = Astro.props;
+const hasDescription = Boolean(description) || Astro.slots.has("description");
+---
+
+<Layout
+    title={documentTitle ?? `${title} ${site.titleSuffix}`}
+    description={description}
+    ogImage={ogImage}
+    ogImageAlt={ogImageAlt}
+    ogType={ogType}
+    noindex={noindex}
+    structuredData={structuredData}
+>
+    {/* One column at least as tall as the viewport, holding the bar and the
+        page. The bar is a full-width sibling of the shell rather than a child
+        of it, so its frost can span the window; `flex-1` on the shell keeps the
+        pair exactly 100dvh tall, so a short page has no stray scrollbar. */}
+    <div class="flex min-h-dvh flex-col">
+        <SiteHeader />
+
+        {/* No top padding: the bar's own padding is the page's top spacing, so
+            there is no gap above it and nothing for the frost to sit over. */}
+        <div
+            class="@container mx-auto flex w-full max-w-shell flex-1 flex-col px-gutter pb-8"
+        >
+
+            <!-- Hero: narrow title column left, wider description right -->
+            {
+                !hideHero && (
+                    <div class="mt-24 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-3">
+                        <h1 class="text-3xl font-bold">{title}</h1>
+                        {/* The CTA sits with the text, not under the title, so the
+                            weight isn't all on the left. Beside it from lg. */}
+                        {(hasDescription || Astro.slots.has("cta")) && (
+                            <div class="flex flex-col items-start gap-8 md:col-span-2 md:pt-2 lg:flex-row lg:gap-10">
+                                {hasDescription && (
+                                    <p class="font-mono text-base">
+                                        <slot name="description">{description}</slot>
+                                    </p>
+                                )}
+                                <slot name="cta" />
+                            </div>
+                        )}
+                    </div>
+                )
+            }
+
+            {
+                /* An article page hides the hero, so this gap is the only thing
+                between the top bar and the post's own title — 64px of it reads as
+                a void on a phone. Pages that keep the hero already open with
+                `mt-24` on it and don't need the same relief. */
+            }
+            <main class:list={["flex-1", hideHero ? "mt-10 md:mt-16" : "mt-16"]}>
+                <slot />
+            </main>
+            {
+                /* Twice the 96px (`gap-24`) rhythm the pages use between their own
+                sections. It has to clear that rhythm by a clear factor or the
+                footer reads as one more section rather than the end of the page —
+                at 1.33x it did. Keyed to `gap-24`: if that rhythm changes, this
+                moves with it. */
+            }
+            <Footer class="mt-48" />
+            <MobileMenu />
+        </div>
+    </div>
+</Layout>

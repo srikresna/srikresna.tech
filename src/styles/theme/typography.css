@@ -1,0 +1,145 @@
+/*
+ * Both families are self-hosted and open-licensed: Instrument Sans and Caveat
+ * under the SIL Open Font License, Fira Mono under the OFL too. Variable fonts,
+ * so one file per style carries every weight the site uses.
+ */
+@font-face {
+    font-family: "Instrument Sans";
+    src: url("/fonts/instrument-sans-variable.woff2") format("woff2-variations");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Instrument Sans";
+    src: url("/fonts/instrument-sans-italic-variable.woff2")
+        format("woff2-variations");
+    font-weight: 400 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* fira-mono-regular - latin */
+@font-face {
+    font-display: swap;
+    font-family: "Fira Mono";
+    font-style: normal;
+    font-weight: 400;
+    src: url("/fonts/fira-mono-v14-latin-regular.woff2") format("woff2");
+}
+
+/* fira-mono-700 - latin */
+@font-face {
+    font-display: swap;
+    font-family: "Fira Mono";
+    font-style: normal;
+    font-weight: 700;
+    src: url("/fonts/fira-mono-v14-latin-700.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Caveat";
+    src: url("/fonts/caveat-variable.woff2") format("woff2-variations");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@theme {
+    /* Font Family */
+    --font-*: initial;
+    --font-sans:
+        "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
+    /* No colour-emoji fallback here, unlike sans and decorative. Fira Mono's
+       latin subset has no arrow glyphs (U+2197 among them), so the browser
+       falls through the stack to the first family that does — and an emoji
+       family answers with a blue box instead of a text arrow. */
+    --font-mono:
+        "Fira Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+    --font-decorative:
+        "Caveat", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+        "Segoe UI Emoji", "Segoe UI Symbol";
+
+    /* Line Height */
+    --leading-tight: 1.25;
+    --leading-snug: 1.375;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.625;
+
+    /*
+    Fluid type scale, calibrated to CONTAINER width (400px → 880px) rather
+    than the viewport, since the hero and content live in half-width columns.
+    Each size is declared twice: a `vi` fallback first, then the `cqi`
+    version, which modern browsers use. The fallback runs half the slope,
+    since a column is ~50vw.
+  */
+
+    /* Font Size */
+    --text-*: initial;
+    /* The floor. Below this text stops being readable rather than just small,
+       so nothing on the site goes under it. */
+    --text-2xs: 0.75rem;
+    --text-xs: 0.8125rem;
+
+    --text-sm: clamp(0.875rem, 0.1vi + 0.82rem, 0.9375rem);
+    --text-sm: clamp(0.875rem, 0.21cqi + 0.82rem, 0.9375rem);
+
+    --text-base: clamp(1rem, 0.21vi + 0.9rem, 1.125rem);
+    --text-base: clamp(1rem, 0.42cqi + 0.9rem, 1.125rem);
+
+    /* Long-form body copy, between base and md: sans at 17–21px reads at
+       the size mono needs 16–17px to match.
+
+       The top of the ramp is set by the measure, not by taste. The reading
+       column is a fixed 42rem, so the only lever on characters-per-line is
+       the type size: at 18.5px it ran to ~82 characters, well past the 60–75
+       a line can be tracked comfortably. 20.8px at the full column lands at
+       ~73. The ramp is calibrated to hit exactly that at 672px, which is
+       where the column stops growing. */
+    --text-prose: clamp(1.0625rem, 0.55vi + 0.86rem, 1.3rem);
+    --text-prose: clamp(1.0625rem, 1.1cqi + 0.8375rem, 1.3rem);
+
+    --text-md: clamp(1.15rem, 0.33vi + 0.98rem, 1.35rem);
+    --text-md: clamp(1.15rem, 0.67cqi + 0.98rem, 1.35rem);
+
+    --text-lg: clamp(1.35rem, 0.58vi + 1.06rem, 1.7rem);
+    --text-lg: clamp(1.35rem, 1.17cqi + 1.06rem, 1.7rem);
+
+    --text-xl: clamp(1.6rem, 0.83vi + 1.18rem, 2.1rem);
+    --text-xl: clamp(1.6rem, 1.67cqi + 1.18rem, 2.1rem);
+
+    --text-2xl: clamp(1.9rem, 1.6vi + 1.1rem, 3.2rem);
+    --text-2xl: clamp(1.9rem, 3.2cqi + 1.1rem, 3.2rem);
+
+    --text-3xl: clamp(2.2rem, 2.25vi + 1.08rem, 4.25rem);
+    --text-3xl: clamp(2.2rem, 4.5cqi + 1.08rem, 4.25rem);
+
+    --text-4xl: clamp(2.6rem, 3vi + 1.1rem, 5.5rem);
+    --text-4xl: clamp(2.6rem, 6cqi + 1.1rem, 5.5rem);
+
+    /* Line Height per size */
+    --text-2xs--line-height: var(--leading-normal);
+    --text-xs--line-height: var(--leading-relaxed);
+    --text-sm--line-height: var(--leading-relaxed);
+    --text-base--line-height: var(--leading-relaxed);
+    --text-md--line-height: var(--leading-normal);
+    --text-lg--line-height: var(--leading-tight);
+    --text-xl--line-height: var(--leading-tight);
+    --text-2xl--line-height: var(--leading-tight);
+    /* Not 1.0: these sizes wrap, and a descender would land on the cap-line
+       of the line below. */
+    --text-3xl--line-height: 1.08;
+    --text-4xl--line-height: 1.05;
+
+    /* Letter Spacing. Only the display end: Instrument Sans is drawn wide for
+       text sizes, so at 30px and up it needs a tighter fit — and it is the
+       difference between a five-line heading and a six-line one. Body sizes
+       stay at their designed fit. */
+    --text-2xl--letter-spacing: -0.015em;
+    --text-3xl--letter-spacing: -0.028em;
+    --text-4xl--letter-spacing: -0.034em;
+}

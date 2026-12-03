@@ -1,0 +1,205 @@
+---
+import { Icon } from "astro-icon/components";
+import FooterSignal from "./FooterSignal.astro";
+import { contactChannels, siteLinks, websiteCarbon } from "../../data/links";
+import { site } from "../../data/site";
+
+interface Props {
+    class?: string;
+}
+const { class: className } = Astro.props;
+
+const year = new Date().getFullYear();
+const externalAttrs = (href: string, me?: boolean) =>
+    href.startsWith("http")
+        ? {
+              target: "_blank",
+              rel: me ? "me noopener noreferrer" : "noopener noreferrer",
+          }
+        : {};
+---
+
+<footer class:list={["site-footer", className]}>
+    <FooterSignal
+        class="ms-auto me-[6%] -mb-px w-44 max-[30rem]:me-0 max-[30rem]:w-36"
+    />
+
+    <div class="rule">
+        <div class="row">
+            <p>© {year} {site.name}</p>
+            <ul class="icons" aria-label="Elsewhere">
+                {
+                    contactChannels.map((channel) => (
+                        <li>
+                            <a
+                                href={channel.href}
+                                aria-label={channel.label}
+                                title={channel.label}
+                                {...externalAttrs(channel.href, channel.me)}
+                            >
+                                <Icon
+                                    name={channel.icon}
+                                    size={18}
+                                    aria-hidden="true"
+                                />
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+
+        <div class="row secondary">
+            <nav class="small-print" aria-label="Small print">
+                {
+                    siteLinks.map((link) => (
+                        <a href={link.href}>
+                            <span class="marker-hover">{link.label}</span>
+                        </a>
+                    ))
+                }
+            </nav>
+
+            <a
+                href={websiteCarbon.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="carbon-link inline-flex flex-row flex-nowrap items-center gap-2 whitespace-nowrap"
+                aria-label={`Website Carbon rating ${websiteCarbon.grade}, ${websiteCarbon.grams} per view`}
+                title="Website Carbon Calculator"
+            >
+                <span class="carbon-grade inline-flex flex-row flex-nowrap items-center gap-1 whitespace-nowrap">
+                    <Icon
+                        name="ph:leaf-bold"
+                        size={12}
+                        aria-hidden="true"
+                        class="carbon-icon inline-block shrink-0"
+                    />
+                    <span>{websiteCarbon.grade}</span>
+                </span>
+                <span class="marker-hover">{websiteCarbon.grams}</span>
+            </a>
+        </div>
+    </div>
+</footer>
+
+<style>
+    .site-footer {
+        --line: 2.25rem;
+        --gap: 1.5rem;
+        --icon-box: calc(var(--line) + 0.5rem);
+        container-type: inline-size;
+        font: 0.8125rem/1.5 var(--font-mono);
+    }
+
+    .rule {
+        border-block-start: 1.5px solid var(--color-rule);
+        padding-block-start: 0.75rem;
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 2rem;
+    }
+
+    .row > p {
+        display: flex;
+        align-items: center;
+        min-block-size: var(--line);
+    }
+
+    .secondary {
+        color: var(--color-ink-muted);
+    }
+
+    .icons {
+        display: flex;
+        margin-inline-end: calc((var(--icon-box) - 18px) / -2);
+    }
+
+    .icons a {
+        display: grid;
+        place-items: center;
+        inline-size: var(--icon-box);
+        block-size: var(--line);
+        opacity: 0.6;
+        transition: opacity 150ms ease-out;
+    }
+
+    .small-print {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 var(--gap);
+    }
+
+    .small-print a {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: var(--line);
+    }
+
+    .carbon-link {
+        display: inline-flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.5rem;
+        min-block-size: var(--line);
+        white-space: nowrap;
+        color: var(--color-ink-muted);
+        transition: color 150ms ease-out;
+    }
+
+    .carbon-icon {
+        display: inline-block;
+        opacity: 0.75;
+        flex-shrink: 0;
+    }
+
+    .carbon-grade {
+        display: inline-flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.125rem 0.4rem;
+        border: 1px solid var(--color-rule);
+        border-radius: 0.25rem;
+        background: color-mix(in srgb, var(--color-inset) 55%, transparent);
+        color: var(--color-ink);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+        .icons a:hover {
+            opacity: 1;
+        }
+
+        .small-print a:hover,
+        .carbon-link:hover {
+            color: var(--color-ink);
+        }
+
+        .carbon-link:hover .carbon-grade {
+            border-color: var(--color-ink);
+        }
+    }
+
+    @container (max-width: 30rem) {
+        .secondary {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .icons {
+            margin-inline: calc((var(--icon-box) - 18px) / -2) 0;
+        }
+    }
+</style>

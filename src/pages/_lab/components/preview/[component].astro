@@ -1,0 +1,86 @@
+---
+import { site } from "../../../../data/site";
+import Layout from "../../../../layouts/Layout.astro";
+import Button from "../../../../components/ui/Button.astro";
+import Link from "../../../../components/ui/Link.astro";
+import SectionRail from "../../../../components/ui/SectionRail.astro";
+import SparklesText from "../../../../components/ui/SparklesText.astro";
+import { Icon } from "astro-icon/components";
+import { componentCatalog } from "../../../../utils/componentCatalog";
+import { contactLinks } from "../../../../data/links";
+import { getCollection } from "astro:content";
+
+export function getStaticPaths() {
+    return componentCatalog.filter((entry) => entry.preview).map((entry) => ({
+        params: { component: entry.id }, props: { entry },
+    }));
+}
+const { entry } = Astro.props;
+const name = entry.name;
+// Lazy component imports: cataloguing an entry does not render it or fetch data.
+const modules = import.meta.glob<typeof import("../../../../components/Mark.astro")>("../../../../components/**/*.astro");
+const { default: Component } = await modules[`../../../../components/${entry.relative}`]();
+const props: Record<string, unknown> = {};
+let available = true;
+
+const posts = ["BlogPostList", "BlogPostRow"].includes(name)
+    ? (await getCollection("blog")).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()) : [];
+if (name === "BlogPostList") Object.assign(props, { posts: posts.slice(0, 3) });
+if (name === "BlogPostRow") { props.post = posts[0]; props.part = 1; available = !!posts[0]; }
+
+if (name === "ProjectList") {
+    const projects = (await getCollection("projects"))
+        .filter((project) => !project.data.draft)
+        .sort((a, b) => a.data.order - b.data.order);
+    props.projects = projects.slice(0, 3);
+    available = projects.length > 0;
+}
+if (name === "Mark") props.class = "h-40 w-40";
+if (name === "TeaserSection") Object.assign(props, { title: "On my website", link: { href: "/", text: "Back home" } });
+
+const sections = [{ id: "sample-design", text: "Design" }, { id: "sample-code", text: "Code" }, { id: "sample-product", text: "Product" }];
+---
+
+<Layout title={`${name} · Component lab · ${site.name}`} description={`An isolated preview of ${entry.source}.`} noindex>
+    <main class="specimen @container" data-component-preview={name} aria-label={`${name} preview`}>
+        {name !== "HomeHero" && <h1 class="sr-only">{name} component preview</h1>}
+        {name === "Nav" && <p class="nav-hint sample-label">The desktop navigation is hidden below 768px. Widen this preview to see it.</p>}
+        {name === "Button" ? <>
+            <p class="sample-label">Variants · demo buttons, no saved actions</p>
+            <div class="sample-row">{(["primary", "secondary", "outline", "ghost", "plain"] as const).map((variant) => <Button variant={variant}>{variant}</Button>)}</div>
+            <p class="sample-label">Sizes</p><div class="sample-row">{(["sm", "md", "lg"] as const).map((size) => <Button size={size}>{size}</Button>)}</div>
+            <p class="sample-label">Shape & states</p><div class="sample-row"><Button shape="box">Box</Button><Button disabled>Disabled</Button><Button iconOnly label="Email example"><Icon name={contactLinks.email.icon} size={16} aria-hidden="true" /></Button><Button href="/lab/components">Link button</Button></div>
+        </> : name === "Link" ? <div class="sample-row"><Link href="/">Home</Link><Link href="/projects" arrow>My projects</Link><Link href={contactLinks.github.href} external>{contactLinks.github.label}</Link></div>
+        : name === "SectionRail" ? <>
+            <SectionRail sections={sections} variant="inline" label="Contents, inline" />
+            <div class="rail-sample"><SectionRail sections={sections} variant="rail" label="Contents, sidebar" /><div class="sample-sections"><h2 id="sample-design">Design</h2><h2 id="sample-code">Code</h2><h2 id="sample-product">Product</h2></div></div>
+        </>
+        : name === "SparklesText" ? <div class="sample-row"><SparklesText class="text-2xl font-bold">Sparkles Text</SparklesText><Button variant="primary"><SparklesText sparklesCount={6} size={13}>Get in touch</SparklesText></Button></div>
+        : name === "TeaserSection" ? <Component {...props}><p class="slot-sample">This is the content slot. The heading and link come from TeaserSection.</p></Component>
+        : available ? <Component {...props} /> : <p>No published content is available for this preview.</p>}
+    </main>
+</Layout>
+
+<style>
+    .specimen { display: flow-root; max-inline-size: 70rem; margin-inline: auto; padding: 2rem clamp(1rem, 4vw, 3rem); min-block-size: 10rem; }
+    .sample-label { font: .75rem/1.6 var(--font-mono); color: var(--color-ink-muted); margin-block: 0 .875rem; }
+    .sample-label:not(:first-of-type) { margin-block-start: 2rem; }
+    .sample-row { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .glyph-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1.5rem; }
+    .glyph-grid > div { display: flex; flex-direction: column; align-items: start; gap: .75rem; font: .75rem/1.5 var(--font-mono); }
+    .slot-sample { padding-block: 1.5rem; font-family: var(--font-mono); }
+    .rail-sample { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr; gap: 2rem; margin-block-start: 2rem; }
+    .sample-sections { display: grid; gap: 2rem; }
+    .sample-sections h2 { font-size: 1.5rem; font-weight: 700; }
+    @media (min-width: 48rem) { .nav-hint { display: none; } }
+</style>
+
+<script>
+    // Keep real destination links useful without nesting the whole site in an
+    // iframe. Local section anchors remain inside the specimen.
+    if (window.parent !== window) {
+        document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((link) => {
+            if (!link.getAttribute("href")?.startsWith("#") && !link.target) link.target = "_top";
+        });
+    }
+</script>

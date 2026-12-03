@@ -1,0 +1,77 @@
+---
+/**
+ * One blog post as a list row: date · title · Read →. Shared by the
+ * homepage teaser and the /blog index. `showYear` off drops the year
+ * from the date (used when the index groups rows under a year heading).
+ *
+ * `part` prints the post's position in its series instead of a label. It is
+ * passed in rather than read from `seriesOrder`, because a series is only
+ * ordered once its posts are sorted together, and a row cannot see its
+ * siblings. `series` names the series on a mixed list, where "Part 2" alone
+ * would not say which one.
+ *
+ * Below `sm` the date moves above the title so the title gets the full
+ * row width instead of wrapping mid-word in a ~50% column.
+ */
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+    post: CollectionEntry<"blog">;
+    showYear?: boolean;
+    /** 1-based position in its series, when the caller knows it. */
+    part?: number;
+    /** Series name, for lists that mix series and standalone posts. */
+    series?: string;
+}
+
+const { post, showYear = true, part, series } = Astro.props;
+
+const formatDate = (date: Date) =>
+    date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+        ...(showYear ? { year: "numeric" } : {}),
+    });
+---
+
+<a
+    href={`/blog/${post.id}`}
+    class="ink-row flex items-start gap-3 py-4 font-mono sm:gap-4 sm:py-5"
+>
+    <Icon
+        name="ph:file-text-bold"
+        size={20}
+        aria-hidden="true"
+        class="ink-row-mark shrink-0 sm:mt-px"
+    />
+    <span
+        class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-4"
+    >
+        <span
+            class="shrink-0 whitespace-nowrap text-xs text-ink-muted sm:w-28 sm:pt-px sm:text-sm"
+        >
+            {formatDate(post.data.date)}
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="ink-row-title text-base leading-snug">
+                {post.data.title}
+            </span>
+            {
+                (series || part !== undefined) && (
+                    <span class="font-mono text-xs text-ink-muted">
+                        {series}
+                        {series && part !== undefined && " · "}
+                        {part !== undefined && `Part ${part}`}
+                    </span>
+                )
+            }
+        </span>
+    </span>
+    <span
+        class="ink-row-meta shrink-0 -translate-y-px text-base leading-snug"
+        aria-hidden="true"
+    >
+        →
+    </span>
+</a>

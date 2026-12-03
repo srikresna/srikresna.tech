@@ -1,0 +1,92 @@
+---
+export interface Props {
+    as?: "span" | "div" | "p" | "h1" | "h2" | "h3" | "strong";
+    sparklesCount?: number;
+    colors?: {
+        first: string;
+        second: string;
+    };
+    size?: number;
+    duration?: number;
+    class?: string;
+}
+
+const {
+    as = "span",
+    sparklesCount = 10,
+    colors = { first: "#9E7AFF", second: "#FE8BBB" },
+    size = 21,
+    duration = 0.8,
+    class: className = "",
+} = Astro.props;
+
+const Tag = as;
+---
+
+<Tag
+    class:list={["sparkles-root", className]}
+    data-sparkles-root
+    data-sparkles-count={sparklesCount}
+    data-sparkles-size={size}
+    data-sparkles-duration={duration}
+    data-sparkles-first={colors.first}
+    data-sparkles-second={colors.second}
+    style={`--sparkles-first-color: ${colors.first}; --sparkles-second-color: ${colors.second};`}
+>
+    <span class="sparkles-layer" data-sparkles-layer aria-hidden="true"></span>
+    <span class="sparkles-content"><slot /></span>
+</Tag>
+
+<script src="../../scripts/sparklesText.ts"></script>
+
+<style>
+    .sparkles-root {
+        position: relative;
+        display: inline-block;
+    }
+
+    .sparkles-layer {
+        position: absolute;
+        inset: -0.15em -0.25em;
+        pointer-events: none;
+        z-index: 20;
+    }
+
+    .sparkles-content {
+        position: relative;
+        z-index: 10;
+    }
+
+    :global(.sparkle-star) {
+        position: absolute;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0) rotate(75deg);
+        animation: sparkle-twinkle var(--sparkle-duration, 0.8s) ease-in-out
+            var(--sparkle-delay, 0s) infinite;
+        will-change: transform, opacity;
+    }
+
+    @keyframes sparkle-twinkle {
+        0% {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0) rotate(75deg);
+        }
+        50% {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(var(--sparkle-scale, 1))
+                rotate(120deg);
+        }
+        100% {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0) rotate(150deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :global(.sparkle-star) {
+            display: none;
+            animation: none;
+        }
+    }
+</style>

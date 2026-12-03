@@ -1,0 +1,171 @@
+---
+import { Image } from "astro:assets";
+import { getHomeFolders } from "../../utils/homeFolders";
+import { papers } from "../../utils/paper";
+
+// A folder with nothing in it is a blank shape pretending to be a link. The
+// homepage shows the ones that have something behind them.
+const folders = (await getHomeFolders()).filter((folder) => folder.items.length > 0);
+// Reuse the site's paper stocks without changing the destination pages' colors.
+const folderPapers = {
+    books: papers.work,
+};
+---
+
+{
+    folders.length > 0 && (
+<section aria-labelledby="folder-shortcuts-heading">
+    <h2 id="folder-shortcuts-heading" class="text-sm font-bold">More to explore</h2>
+    <ul class="mt-4 grid list-none grid-cols-2 gap-4 p-0 @min-[36rem]:grid-cols-4" role="list">
+        {folders.map((folder) => (
+            <li>
+                <a
+                    href={folder.href}
+                    class="folder-link group flex h-full flex-col items-start gap-4 rounded-lg px-4 pt-13 pb-4 text-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-4! focus-visible:outline-ink"
+                >
+                    <span
+                        class="folder"
+                        data-kind={folder.kind}
+                        aria-hidden="true"
+                        style={{
+                            "--folder-front": folderPapers[folder.kind].folderFront,
+                            "--folder-back": folderPapers[folder.kind].folderBack,
+                        }}
+                    >
+                        <span class="folder-back">
+                            {folder.items.map((item, index) => (
+                                <span
+                                    class="paper"
+                                    style={{
+                                        "--angle": `${(index - (folder.items.length - 1) / 2) * 16}deg`,
+                                        "--offset": `${(index - (folder.items.length - 1) / 2) * 24}%`,
+                                        "--rest-lean": `${(index - (folder.items.length - 1) / 2) * 0.7}deg`,
+                                    }}
+                                >
+                                    {item.image && (
+                                        <Image src={item.image} alt="" width={160} widths={[80, 160]} sizes="64px" loading="lazy" class="block h-full w-full object-cover" />
+                                    )}
+                                    {!item.image && (
+                                        <span class="block p-[0.35rem]">
+                                            <span class="block text-[0.55rem] leading-[1.35] font-semibold [overflow-wrap:anywhere]">{item.title}</span>
+                                        </span>
+                                    )}
+                                </span>
+                            ))}
+                            <span class="folder-front analog-grain"></span>
+                            <span class="folder-front right analog-grain"></span>
+                        </span>
+                    </span>
+                    <span class="marker-hover text-[0.875rem]">{folder.label}</span>
+                </a>
+            </li>
+        ))}
+    </ul>
+</section>
+    )
+}
+
+<style>
+    .folder-link { --folder-open: 0; }
+
+    .folder-link:focus-visible { --folder-open: 1; }
+
+    .folder {
+        /* One state drives hover, keyboard focus and always-open touch
+           previews. The papers start tucked inside; the front panels only
+           splay far enough to show their top edges at 100%. */
+        --folder-lift: calc(-4px * var(--folder-open));
+        /* The front tips toward the reader about its bottom edge. Skewing it
+           instead made a roof: both panels lean away from the middle, which is
+           the silhouette of a house, not of a folder. */
+        --front-tip: calc(34deg * var(--folder-open));
+        --paper-shift: calc(-7% - 38% * var(--folder-open));
+        --fan-spread: var(--folder-open);
+        display: block;
+        position: relative;
+        width: 6rem;
+        height: 4.8rem;
+        pointer-events: none;
+        transform: translateY(var(--folder-lift));
+    }
+
+    .folder-back {
+        position: absolute;
+        inset: 0;
+        background: var(--folder-back);
+        border-radius: 0 0.2rem 0.2rem 0.2rem;
+    }
+
+    .folder-back::before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        width: 30%;
+        height: 10%;
+        background: inherit;
+        border-radius: 0.15rem 0.15rem 0 0;
+    }
+
+    /* Sheets stand a little proud of the folder at rest, so the closed state
+       reads as "full of things" rather than as a plain rectangle; opening
+       fans them out and lifts the front away from them. The resting lean is a
+       fixed half-degree per sheet, which is enough to separate the edges at
+       6px without looking scattered. */
+    .paper {
+        position: absolute;
+        bottom: 10%;
+        left: 50%;
+        width: 65%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 0.15rem;
+        background: var(--color-surface);
+        color: var(--color-ink);
+        outline: 1px solid rgb(0 0 0 / 0.1);
+        transform-origin: center bottom;
+        transform: translate(calc(-50% + var(--offset) * var(--fan-spread)), var(--paper-shift))
+            rotate(calc((var(--angle) * var(--fan-spread)) + var(--rest-lean, 0deg)));
+    }
+
+    /* Covers are portrait: give them a book's proportions so object-cover
+       doesn't crop them. */
+    [data-kind="books"] .paper { width: auto; aspect-ratio: 2 / 3; }
+
+    /* Two overlapping panels form the front: at rest they cover the folder
+       completely, and opening tips them toward the reader about their bottom
+       edge, which is what reveals the sheets behind. */
+    .folder-front {
+        position: absolute;
+        inset: 0;
+        border-radius: 0.2rem;
+        background-color: var(--folder-front);
+        transform-origin: bottom center;
+        transform: perspective(18rem) rotateX(var(--front-tip));
+    }
+
+    .folder-front.right {
+        /* A fold line where the two panels meet, so the closed folder reads as
+           a folder rather than as one solid rectangle. */
+        box-shadow: inset 0.5px 0 0 rgb(0 0 0 / 0.12);
+        transform-origin: bottom center;
+        transform: perspective(18rem) rotateX(var(--front-tip));
+    }
+
+    @media (hover: hover) {
+        .folder-link:hover { --folder-open: 1; }
+
+    }
+
+    /* Keep previews visible on touch devices without requiring a first tap. */
+    @media (hover: none) {
+        .folder-link { --folder-open: 1; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .folder, .folder-front, .paper {
+            transition: transform 200ms ease-in-out;
+        }
+    }
+
+</style>

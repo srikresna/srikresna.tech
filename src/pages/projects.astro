@@ -1,0 +1,27 @@
+---
+import SubpageLayout from "../layouts/SubpageLayout.astro";
+import ProjectList from "../components/projects/ProjectList.astro";
+import { getAllProjects } from "../utils/projects";
+
+// Every project, newest first, in the same rows as the homepage.
+const projects = await getAllProjects();
+---
+
+<SubpageLayout
+    title="Projects"
+    description="Side projects where I try ideas in code, data and small tools. Some stay small. A few become something."
+>
+    {
+        projects.length === 0 ? (
+            <p class="max-w-prose font-mono text-sm text-ink-muted">
+                Nothing here yet. Projects are Markdown files in{" "}
+                <code class="text-ink">src/content/projects</code>, ordered by
+                the <code class="text-ink">year</code> field.
+            </p>
+        ) : (
+            <section aria-label="All projects">
+                <ProjectList projects={projects} />
+            </section>
+        )
+    }
+</SubpageLayout>
